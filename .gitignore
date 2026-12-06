@@ -1,5 +1,20 @@
-.venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+
+# Flask
+instance/
+.webassets-cache
+
+# Environment variables / secrets
 .env
-__MACOSX
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
