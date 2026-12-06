@@ -1,0 +1,22 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | FutureMe{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="welcome-section">
+    <h1>Welcome to FutureMe!</h1>
+    <p>Your memories, delivered in the future.</p>
+</section>
+
+<section class="memories-section">
+    <!-- Memories go here -->
+</section>
+
+{% endblock %}

@@ -1,0 +1,107 @@
+# FutureMe – Setup Instructions
+
+A queue-based digital time capsule for students.
+
+## Prerequisites
+- Python 3.10 or later
+- Git
+
+
+## STEPS FOR CODING ANYTHING (READ THIS FIRST BEFORE DOING ANYTHING GUYS)
+
+**1. Get the latest changes from the main branch**
+```bash
+git checkout main
+git pull origin main
+```
+
+**2. Create your own feature branch**
+
+Use a descriptive name based on the feature you're working on.
+```bash
+git checkout -b feature/your-feature-name
+```
+
+**3. Save your changes**
+```bash
+git add .
+git commit -m "Describe your changes"
+```
+
+**4. Push your branch to GitHub**
+```bash
+git push origin feature/your-feature-name
+```
+
+**5. Create a Pull Request**
+
+Once your work is finished, create a Pull Request on GitHub to merge your feature branch into `main`. Wait for review and approval before merging.
+
+**Note:** Do not commit directly to `main`. Each contributor should work on their own feature branch.
+
+
+
+## Installation
+
+**1. Clone the repository**
+```bash
+
+git clone <repository-url>
+cd FutureMe-A-Queue-Based-Digital-Time-Capsule-for-Students
+
+```
+
+**2. Create a virtual environment**
+```bash
+
+py -m venv .venv
+
+```
+
+**3. Activate the virtual environment**
+
+Windows (PowerShell):
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Windows (Command Prompt):
+```cmd
+.venv\Scripts\activate.bat
+```
+
+macOS / Linux:
+```bash
+source .venv/bin/activate
+```
+
+**4. Install dependencies**
+```bash
+pip install -r requirements.txt
+```
+
+**5. Run the application**
+
+```bash
+python app.py
+```
+
+**6. Open the website**
+
+Visit the following address in your browser:
+
+http://127.0.0.1:5000/
+
+
+## Notes
+- Make sure your virtual environment is activated before installing dependencies or running the application.
+- If PowerShell blocks script execution, run:
+
+  ```powershell
+  Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+  ```
+  
+- To deactivate the virtual environment:
+  ```bash
+  deactivate
+  ```

@@ -1,0 +1,18 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Profile | FutureMe{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="profile-section">
+    <h1>My Profile</h1>
+    <!-- Profile content goes here -->
+</section>
+
+{% endblock %}
