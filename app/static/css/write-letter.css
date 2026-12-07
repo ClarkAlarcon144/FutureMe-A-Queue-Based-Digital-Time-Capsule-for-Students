@@ -1,0 +1,8 @@
+.write-letter-section {
+    background-image: var(--bgimage);
+    background-size: cover;      
+    background-position: center;  
+    background-repeat: no-repeat;
+    width: auto;
+    height: 100%;      
+}
