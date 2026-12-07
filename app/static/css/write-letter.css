@@ -1,8 +1,39 @@
 .write-letter-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+
     background-image: var(--bgimage);
-    background-size: cover;      
-    background-position: center;  
+    background-size: cover;
+    background-position: center;
     background-repeat: no-repeat;
-    width: auto;
-    height: 100%;      
+
+    min-height: 100vh;
+}
+
+#write-letter {
+    width: 30%;
+    height: auto;
+    margin-right: 200px;
+    justify-content: center;
+}
+
+#write-letter img {
+    width: 100%;
+    height: auto;
+}
+
+#rectangle-3 {
+    width: 60%;
+    height: auto;
+    justify-content: center;
+    background-image: url("/static/images/Rectangle 3.png");
+}
+
+.write-letter-fields {
+    display: flex;
+    flex-direction: column;
+    row-gap: 60px;
 }

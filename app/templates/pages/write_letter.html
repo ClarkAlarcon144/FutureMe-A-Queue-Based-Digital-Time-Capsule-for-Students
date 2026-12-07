@@ -9,15 +9,50 @@
 {% block content %}
 
 <section class="write-letter-section">
-    <h1>Write Letter</h1>
     <!-- Write Letter content goes here -->
 
-    <div>
+    <div id="write-letter">
         <img src="static/images/write letter.png">
     </div>
-    
 
+    <div id="rectangle-3">
+        <p id="Your-Letter">Your Letter</p>
+        <p>Write what comes to your mind and choose when would you like this note to find you.</p>
+        
+        <form class="write-letter-fields">
+            <div>
+                <label for="letter-title">Letter Title</label>
+                <input type="text" name="letter-title" id="letter-title" placeholder="e.g. My Graduation Day">
+            </div>
+            
+            <div>
+                <label for="date">When do you want to receive this?</label>
+                <input type="date" name="date" id="date">
+            </div>
+            
+            <div>
+                <label for="letter-content">Your Letter</label>
+                <input type="text" name="letter-content" id="letter-content">
+            </div>
 
+            <div>
+                <label for="letter-title">Letter Title</label>
+                <input type="text" name="letter-title" id="letter-title" placeholder="Dear future...">
+            </div>
+
+            <div>
+                <label for="letter-image">Attach an image</label>
+                <input type="image" name="letter-image" id="letter-image">
+            </div>
+
+            <div>
+                <input type="submit" name="save-letter" id="save-letter" value="Save Letter">
+            </div>
+            
+        </form>
+            
+        </p>
+    </div>
 </section>
 
 {% endblock %}
