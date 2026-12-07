@@ -105,3 +105,35 @@ http://127.0.0.1:5000/
   ```bash
   deactivate
   ```
+
+
+## Shared CSS
+Sa base.css, may ganto na
+
+```bash
+:root {
+    --background: #ffffff;
+    --text: #222222;
+    --card: #f5f5f5;
+}
+```
+
+Yung may -- yung gagamitin and papalitan ng colors
+
+- Kapag gagamitin yung css for anything, dapat ganto. Example:
+```bash
+.card {
+    background-color: var(--card);
+    color: var(--text);
+}
+```
+
+Instead of:
+```bash
+.card {
+    background-color: #f5f5f5;
+    color: #222222;
+}
+```
+
+Why? Because when dark mode changes the variables, everyone's components can adapt automatically. (Tanongin niyo nalang si ai kung paano gagamitin yung mga established code natin)
