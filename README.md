@@ -22,7 +22,7 @@ Use a descriptive name based on the feature you're working on.
 git checkout -b feature/your-feature-name
 ```
 
-**3. Save your changes**
+**3. Save your changes (Consult me if may idadagdag/iibahin kayo)**
 ```bash
 git add .
 git commit -m "Describe your changes"
