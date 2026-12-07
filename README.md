@@ -137,3 +137,41 @@ Instead of:
 ```
 
 Why? Because when dark mode changes the variables, everyone's components can adapt automatically. (Tanongin niyo nalang si ai kung paano gagamitin yung mga established code natin)
+
+
+## Role Assignments
+
+Authentication: 
+```bash
+Signup, login, account creation - Gian
+```
+
+Home page:
+```bash
+Dashboard, navigation, memories  - Ronald
+```
+
+Letter creation:
+```bash
+Letter editor, formatting, scheduling  - Clark
+```
+
+My Letters:
+```bash
+Letter history, viewing, filtering  - Ranley
+```
+
+Profile:
+```bash
+User information, profile editing - Tayag
+```
+
+Dark mode:
+```bash
+Theme switching, persistent preference - Charles
+```
+
+UI integration:
+```bash
+Shared CSS, base template, reusable   components    - Clark
+```
