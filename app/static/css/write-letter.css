@@ -11,12 +11,13 @@
     background-repeat: no-repeat;
 
     min-height: 100vh;
+    height: 100%;
 }
 
 #write-letter {
     width: 30%;
     height: auto;
-    margin-right: 200px;
+    margin-right: 500px;
     justify-content: center;
 }
 
@@ -27,20 +28,84 @@
 
 #rectangle-3 {
     width: 60%;
-    height: auto;
+    height: 100%;
+    padding: 40px;
+
     justify-content: center;
     background-image: url("/static/images/Rectangle 3.png");
-    padding: 40px;
+    background-size: cover;
+    background-repeat: no-repeat;
 }
 
 .write-letter-fields {
     display: flex;
     flex-direction: column;
-    row-gap: 10px;
+    row-gap: 30px;
+}
+
+field {
+    display: flex;
+    flex-direction: column;
+    gap:10px;
 }
 
 #letter-top-side {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+}
+
+#save-letter {
+    width: 30%;
+    height: auto;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 100%;
+    height: auto;
+}
+
+#save-letter:hover {
+    filter: saturate(200%);
+}
+
+.input-field {
+    border-radius: 8px;
+    border: 1px #ccc;
+    height: 50px;
+    font-size: 25px;
+    padding: 10px;
+}
+
+label {
+    font-size: 30px;
+    color: var(--text2);
+}
+
+#top-left-side {
+    color: var(--text2);
+    font-size: 25px;
+    margin-bottom: 40px;
+}
+
+#write-what-comes {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+#your-letter {
+    color: var(--heading1);
+    font-size: 40px;
+}
+
+#house {
+    height: 100%;
+}
+
+#house img {
+    height: 100%;
+    width: auto;
+}
+
+.navbar {
+    gap: 20px;
 }

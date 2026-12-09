@@ -18,8 +18,8 @@
     <div id="rectangle-3">
         <div id="letter-top-side">
             <div id="top-left-side">
-                <p id="Your-Letter">Your Letter</p>
-                <p>Write what comes to your mind and choose when would you like this note to find you.</p>
+                <p id="your-letter">Your Letter</p>
+                <p id="write-what-comes">Write what comes to your mind and choose when would you like this note to find you.</p>
             </div>
             
             <div id="email-icon">
@@ -29,25 +29,30 @@
         
         
         <form class="write-letter-fields">
-            <label for="letter-title">Letter Title</label>
-            <input type="text" name="letter-title" id="letter-title" placeholder="e.g. My Graduation Day">
-        
-            <label for="date">When do you want to receive this?</label>
-            <input type="date" name="date" id="date">
-        
-            <label for="letter-content">Your Letter</label>
-            <input type="text" name="letter-content" id="letter-content">
+            <field>
+                <label for="letter-title">Letter Title</label>
+                <input type="text" class="input-field" name="letter-title" id="letter-title" placeholder="e.g. My Graduation Day">
+            </field>
 
-            <label for="letter-title">Letter Title</label>
-            <input type="text" name="letter-title" id="letter-title" placeholder="Dear future...">
-
-            <label for="letter-image">Attach an image</label>
-            <input type="image" name="letter-image" id="letter-image">
-
-            <input type="submit" name="save-letter" id="save-letter" value="Save Letter">
-        </form>
+            <field>
+                <label for="date">When do you want to receive this?</label>
+                <input type="date" class="input-field" name="date" id="date">
+            </field>
             
-        </p>
+            <field>
+                <label for="letter-content">Your Letter</label>
+                <input type="text" class="input-field" name="letter-content" id="letter-content" placeholder="Dear future...">
+            </field>
+            
+            <field class="input-field">
+                <label for="image-upload">Attach an image</label>
+                <input type="file" id="image-upload" name="image" placeholder="no file chosen"></input>
+            </field>
+            
+            <input type="image" src="/static/images/save letter.png" name="save-letter" id="save-letter" value="Save Letter">
+
+        </form>
+          
     </div>
 </section>
 
