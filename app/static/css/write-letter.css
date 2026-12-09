@@ -30,10 +30,17 @@
     height: auto;
     justify-content: center;
     background-image: url("/static/images/Rectangle 3.png");
+    padding: 40px;
 }
 
 .write-letter-fields {
     display: flex;
     flex-direction: column;
-    row-gap: 60px;
+    row-gap: 10px;
+}
+
+#letter-top-side {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
 }
