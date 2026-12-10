@@ -5,8 +5,16 @@ let theme = localStorage.getItem("theme") || "light";
 
 document.documentElement.setAttribute("data-theme", theme);
 
+const icon = document.getElementById("theme-icon");
+
+if (icon) {
+    icon.src = theme === "dark"
+        ? "/static/images/moon.png"
+        : "/static/images/sun.png";
+}
+
 // Toggle theme
-toggle.addEventListener("click", function() {
+toggle?.addEventListener("click", function() {
 
     if (theme === "dark") {
         theme = "light";
@@ -17,18 +25,17 @@ toggle.addEventListener("click", function() {
     // Apply theme
     document.documentElement.setAttribute("data-theme", theme);
 
-    const icon = document.getElementById("theme-icon");
-
-    icon.style.opacity = "0";
+    if (icon) {
+        icon.style.opacity = "0";
+    }
 
     setTimeout(() => {
-        if (theme === "dark") {
-            icon.src = "/static/images/moon.png";
-        } else {
-            icon.src = "/static/images/sun.png";
+        if (icon) {
+            icon.src = theme === "dark"
+                ? "/static/images/moon.png"
+                : "/static/images/sun.png";
+            icon.style.opacity = "1";
         }
-
-        icon.style.opacity = "1";
     }, 200);
 
     // Save theme
