@@ -106,6 +106,13 @@ http://127.0.0.1:5000/
   deactivate
   ```
 
+## Letter history
+- Save letters from **Write a Letter** to keep them in the **My Letters** history.
+- Search saved letters by title or content, or filter by upcoming and ready-to-open delivery dates.
+- Open any letter from its history card to read the full text, including letters dated in the future.
+- Edit a saved letter's title, delivery date, and content, or delete it from its history or detail page.
+- Letter data is stored in `instance/futureme.sqlite3` and remains available after restarting the app.
+
 
 ## Shared CSS
 Sa base.css, may ganto na
