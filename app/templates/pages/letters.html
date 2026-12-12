@@ -9,9 +9,74 @@
 
 {% block content %}
 
-<section class="letters-section">
-    <h1>My Letters</h1>
-    <!-- My Letters content goes here -->
+<section class="letters-section" aria-labelledby="letters-heading">
+    <header class="letters-header">
+        <div>
+            <p class="letters-eyebrow">Your collection</p>
+            <h1 id="letters-heading">My Letters</h1>
+            <p class="letters-intro">Every note you have saved for the future, all in one place.</p>
+        </div>
+        <a class="letters-create-link" href="{{ url_for('letters.write_letter') }}">Write a letter</a>
+    </header>
+
+    {% if saved %}
+    <p class="letters-notice" role="status">Your letter has been saved.</p>
+    {% endif %}
+
+    <form class="letters-filters" method="get" action="{{ url_for('letters.letters') }}">
+        <label class="letters-search">
+            <span>Search letters</span>
+            <input type="search" name="q" value="{{ search }}" placeholder="Search title or letter text">
+        </label>
+        <label class="letters-status-filter">
+            <span>Delivery status</span>
+            <select name="status">
+                <option value="all" {% if status == 'all' %}selected{% endif %}>All letters</option>
+                <option value="upcoming" {% if status == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                <option value="ready" {% if status == 'ready' %}selected{% endif %}>Ready to open</option>
+                <option value="opened" {% if status == 'opened' %}selected{% endif %}>Opened</option>
+            </select>
+        </label>
+        <button type="submit" class="letters-filter-button">Apply filters</button>
+        {% if search or status != 'all' %}
+        <a class="letters-clear-link" href="{{ url_for('letters.letters') }}">Clear</a>
+        {% endif %}
+    </form>
+
+    {% if letters %}
+    <div class="letters-list">
+        {% for letter in letters %}
+        <article class="letter-card">
+            <div class="letter-card-topline">
+                <p class="letter-date">For {{ letter.receive_date }}</p>
+                <span class="letter-status letter-status-{{ letter.status }}">
+                    {% if letter.status == 'opened' %}Opened
+                    {% elif letter.status == 'ready' %}Ready to open
+                    {% else %}Upcoming{% endif %}
+                </span>
+            </div>
+            <h2>{{ letter.title }}</h2>
+            <p class="letter-preview">{{ letter.content }}</p>
+            <a class="letter-view-link" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}">
+                View letter <span aria-hidden="true">→</span>
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="letters-empty">
+        <div class="letters-empty-icon" aria-hidden="true">♡</div>
+        {% if search or status != 'all' %}
+        <h2>No letters match these filters</h2>
+        <p>Try another search or clear the filters to see your full collection.</p>
+        <a class="letters-view-all" href="{{ url_for('letters.letters') }}">View all letters</a>
+        {% else %}
+        <h2>Your letter history starts here</h2>
+        <p>Write a note to your future self and it will appear here.</p>
+        <a class="letters-view-all" href="{{ url_for('letters.write_letter') }}">Write your first letter</a>
+        {% endif %}
+    </div>
+    {% endif %}
 </section>
 
 {% endblock %}

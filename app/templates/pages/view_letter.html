@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ letter.title }} | FutureMe{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/letters.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="letters-section" aria-labelledby="letter-title">
+    <a class="letters-back-link" href="{{ url_for('letters.letters') }}">← Back to My Letters</a>
+    <article class="letter-detail">
+        <div class="letter-card-topline">
+            <p class="letter-date">For {{ letter.receive_date }}</p>
+            <span class="letter-status letter-status-{{ status }}">
+                Opened
+            </span>
+        </div>
+        <h1 id="letter-title">{{ letter.title }}</h1>
+        <div class="letter-detail-content">{{ letter.content }}</div>
+    </article>
+</section>
+{% endblock %}

@@ -28,20 +28,24 @@
         </div>
         
         
-        <form class="write-letter-fields">
+        {% if error %}
+        <p class="form-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form class="write-letter-fields" method="post">
             <field>
                 <label for="letter-title">Letter Title</label>
-                <input type="text" class="input-field" name="letter-title" id="letter-title" placeholder="e.g. My Graduation Day">
+                <input type="text" class="input-field" name="letter-title" id="letter-title" maxlength="120" required value="{{ form_data.get('title', '') }}" placeholder="e.g. My Graduation Day">
             </field>
 
             <field>
                 <label for="date">When do you want to receive this?</label>
-                <input type="date" class="input-field" name="date" id="date">
+                <input type="date" class="input-field" name="date" id="date" required value="{{ form_data.get('receive_date', '') }}">
             </field>
             
             <field>
                 <label for="letter-content">Your Letter</label>
-                <input type="text" class="input-field" name="letter-content" id="letter-content" placeholder="Dear future...">
+                <textarea class="input-field letter-content-field" name="letter-content" id="letter-content" required placeholder="Dear future...">{{ form_data.get('content', '') }}</textarea>
             </field>
             
             <field class="input-field">
@@ -49,7 +53,7 @@
                 <input type="file" id="image-upload" name="image-upload" placeholder="no file chosen"></input>
             </field>
             
-            <input type="image" src="/static/images/save letter.png" name="save-letter" id="save-letter" value="Save Letter">
+            <button type="submit" class="save-letter-button">Save Letter</button>
 
         </form>
           
