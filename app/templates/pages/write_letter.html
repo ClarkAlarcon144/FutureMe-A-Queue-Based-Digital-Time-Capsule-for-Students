@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Write Letter | FutureMe{% endblock %}
+{% block title %}{% if editing %}Edit Letter{% else %}Write Letter{% endif %} | FutureMe{% endblock %}
 
 {% block styles %}
     <link rel="stylesheet"href="{{ url_for('static', filename='css/write-letter.css') }}">
@@ -18,7 +18,7 @@
     <div id="rectangle-3">
         <div id="letter-top-side">
             <div id="top-left-side">
-                <p id="your-letter">Your Letter</p>
+                <p id="your-letter">{% if editing %}Edit Your Letter{% else %}Your Letter{% endif %}</p>
                 <p id="write-what-comes">Write what comes to your mind and choose when would you like this note to find you.</p>
             </div>
             
@@ -53,7 +53,7 @@
                 <input type="file" id="image-upload" name="image-upload" placeholder="no file chosen"></input>
             </field>
             
-            <button type="submit" class="save-letter-button">Save Letter</button>
+            <button type="submit" class="save-letter-button">{% if editing %}Save Changes{% else %}Save Letter{% endif %}</button>
 
         </form>
           

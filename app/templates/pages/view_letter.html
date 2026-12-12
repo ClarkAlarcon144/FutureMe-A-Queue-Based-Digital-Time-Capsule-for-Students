@@ -18,6 +18,14 @@
         </div>
         <h1 id="letter-title">{{ letter.title }}</h1>
         <div class="letter-detail-content">{{ letter.content }}</div>
+        <div class="letter-card-actions">
+            <a class="letter-edit-link" href="{{ url_for('letters.edit_letter', letter_id=letter.id) }}">Edit letter</a>
+            <form method="post"
+                  action="{{ url_for('letters.delete_letter', letter_id=letter.id) }}"
+                  onsubmit="return confirm('Delete this letter permanently?');">
+                <button class="letter-delete-button" type="submit">Delete letter</button>
+            </form>
+        </div>
     </article>
 </section>
 {% endblock %}

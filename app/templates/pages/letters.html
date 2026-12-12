@@ -22,6 +22,12 @@
     {% if saved %}
     <p class="letters-notice" role="status">Your letter has been saved.</p>
     {% endif %}
+    {% if updated %}
+    <p class="letters-notice" role="status">Your letter has been updated.</p>
+    {% endif %}
+    {% if deleted %}
+    <p class="letters-notice" role="status">Your letter has been deleted.</p>
+    {% endif %}
 
     <form class="letters-filters" method="get" action="{{ url_for('letters.letters') }}">
         <label class="letters-search">
@@ -58,14 +64,18 @@
             <h2>{{ letter.title }}</h2>
             {% if letter.status == 'upcoming' %}
             <p class="letter-preview">Available on {{ letter.receive_date }}</p>
-            <span class="letter-view-link letter-view-link-locked" aria-disabled="true">
-                Locked <span aria-hidden="true">🔒</span>
-            </span>
-            {% else %}
+            {% endif %}
             <a class="letter-view-link" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}">
                 View letter <span aria-hidden="true">→</span>
             </a>
-            {% endif %}
+            <div class="letter-card-actions">
+                <a class="letter-edit-link" href="{{ url_for('letters.edit_letter', letter_id=letter.id) }}">Edit</a>
+                <form method="post"
+                      action="{{ url_for('letters.delete_letter', letter_id=letter.id) }}"
+                      onsubmit="return confirm('Delete this letter permanently?');">
+                    <button class="letter-delete-button" type="submit">Delete</button>
+                </form>
+            </div>
         </article>
         {% endfor %}
     </div>

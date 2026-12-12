@@ -182,6 +182,38 @@
     text-decoration: none;
 }
 
+.letter-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.letter-card-actions form {
+    margin: 0;
+}
+
+.letter-edit-link,
+.letter-delete-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--heading1);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.letter-edit-link:hover,
+.letter-delete-button:hover {
+    text-decoration: underline;
+}
+
+.letter-delete-button {
+    color: var(--heading1);
+}
+
 .letters-empty {
     display: grid;
     justify-items: center;

@@ -8,34 +8,34 @@ letters_bp = Blueprint('letters', __name__)
 write_letter_bp = Blueprint('write-letter', __name__)
 
 
+def _letter_form_data():
+    form_data = {
+        'title': request.form.get('letter-title', '').strip(),
+        'receive_date': request.form.get('date', '').strip(),
+        'content': request.form.get('letter-content', '').strip(),
+    }
+    if not all(form_data.values()) or len(form_data['title']) > 120:
+        return form_data, 'Enter a title (up to 120 characters), delivery date, and letter.'
+
+    try:
+        parsed_date = date.fromisoformat(form_data['receive_date'])
+    except ValueError:
+        return form_data, 'Please enter a valid delivery date.'
+    if parsed_date.isoformat() != form_data['receive_date']:
+        return form_data, 'Please enter a valid delivery date.'
+
+    return form_data, None
+
+
 @letters_bp.route('/write-letter', methods=['GET', 'POST'])
 def write_letter():
     if request.method == 'POST':
-        form_data = {
-            'title': request.form.get('letter-title', '').strip(),
-            'receive_date': request.form.get('date', '').strip(),
-            'content': request.form.get('letter-content', '').strip(),
-        }
-        if not all(form_data.values()) or len(form_data['title']) > 120:
+        form_data, error = _letter_form_data()
+        if error:
             return render_template(
                 'pages/write_letter.html',
                 form_data=form_data,
-                error='Enter a title (up to 120 characters), delivery date, and letter.',
-            ), 400
-
-        try:
-            parsed_date = date.fromisoformat(form_data['receive_date'])
-        except ValueError:
-            return render_template(
-                'pages/write_letter.html',
-                form_data=form_data,
-                error='Please enter a valid delivery date.',
-            ), 400
-        if parsed_date.isoformat() != form_data['receive_date']:
-            return render_template(
-                'pages/write_letter.html',
-                form_data=form_data,
-                error='Please enter a valid delivery date.',
+                error=error,
             ), 400
 
         db = get_db()
@@ -55,6 +55,60 @@ def write_letter():
     return render_template('pages/write_letter.html', form_data={})
 
 
+@letters_bp.route('/my-letters/<int:letter_id>/edit', methods=['GET', 'POST'])
+def edit_letter(letter_id):
+    db = get_db()
+    letter = db.execute(
+        'SELECT id, title, receive_date, content FROM letters WHERE id = ?',
+        (letter_id,),
+    ).fetchone()
+    if letter is None:
+        abort(404)
+
+    if request.method == 'POST':
+        form_data, error = _letter_form_data()
+        if error:
+            return render_template(
+                'pages/write_letter.html',
+                form_data=form_data,
+                error=error,
+                editing=True,
+            ), 400
+
+        db.execute(
+            'UPDATE letters SET title = ?, receive_date = ?, content = ? WHERE id = ?',
+            (
+                form_data['title'],
+                form_data['receive_date'],
+                form_data['content'],
+                letter_id,
+            ),
+        )
+        db.commit()
+        return redirect(url_for('letters.letters', updated='1'))
+
+    return render_template(
+        'pages/write_letter.html',
+        form_data=dict(letter),
+        editing=True,
+    )
+
+
+@letters_bp.route('/my-letters/<int:letter_id>/delete', methods=['POST'])
+def delete_letter(letter_id):
+    db = get_db()
+    letter = db.execute(
+        'SELECT id FROM letters WHERE id = ?',
+        (letter_id,),
+    ).fetchone()
+    if letter is None:
+        abort(404)
+
+    db.execute('DELETE FROM letters WHERE id = ?', (letter_id,))
+    db.commit()
+    return redirect(url_for('letters.letters', deleted='1'))
+
+
 @letters_bp.route('/my-letters')
 def letters():
     status = request.args.get('status', 'all')
@@ -69,7 +123,7 @@ def letters():
         search_pattern = f'%{search}%'
         parameters.extend((search_pattern, search_pattern))
     if status == 'upcoming':
-        conditions.append('receive_date > ?')
+        conditions.append('receive_date > ? AND opened_at IS NULL')
         parameters.append(date.today().isoformat())
     elif status == 'ready':
         conditions.append('receive_date <= ? AND opened_at IS NULL')
@@ -101,6 +155,8 @@ def letters():
         search=search,
         status=status,
         saved=request.args.get('saved') == '1',
+        updated=request.args.get('updated') == '1',
+        deleted=request.args.get('deleted') == '1',
     )
 
 
@@ -113,8 +169,6 @@ def view_letter(letter_id):
     ).fetchone()
     if letter is None:
         abort(404)
-    if letter['receive_date'] > date.today().isoformat():
-        abort(403)
 
     db = get_db()
     db.execute(
