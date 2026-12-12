@@ -14,8 +14,65 @@
     <p>Your memories, delivered in the future.</p>
 </section>
 
-<section class="memories-section">
-    <!-- Memories go here -->
+<section class="dashboard" aria-label="Letter dashboard">
+    <article class="dashboard-card">
+        <div class="dashboard-card-icon" aria-hidden="true">+</div>
+        <div>
+            <p class="dashboard-value">{{ letters_created }}</p>
+            <h2>Letters Created</h2>
+        </div>
+    </article>
+
+    <article class="dashboard-card">
+        <div class="dashboard-card-icon" aria-hidden="true">◷</div>
+        <div>
+            <p class="dashboard-value">{{ upcoming_letters }}</p>
+            <h2>Upcoming Letters</h2>
+        </div>
+    </article>
+
+    <article class="dashboard-card">
+        <div class="dashboard-card-icon" aria-hidden="true">✓</div>
+        <div>
+            <p class="dashboard-value">{{ opened_letters }}</p>
+            <h2>Letters Opened</h2>
+        </div>
+    </article>
+</section>
+
+<section class="memories-section" aria-labelledby="opened-memories-heading">
+    <div class="memories-heading">
+        <div>
+            <p class="memories-eyebrow">Your collection</p>
+            <h2 id="opened-memories-heading">Memories Opened</h2>
+        </div>
+        <a class="memories-link" href="{{ url_for('letters.letters') }}">View my letters</a>
+    </div>
+
+    {% if opened_memories %}
+    <div class="memories-grid">
+        {% for memory in opened_memories %}
+        <article class="memory-card">
+            {% if memory.image_url %}
+            <img class="memory-image" src="{{ memory.image_url }}" alt="">
+            {% endif %}
+            <div class="memory-card-content">
+                <p class="memory-date">{{ memory.opened_at }}</p>
+                <h3>{{ memory.title }}</h3>
+                {% if memory.preview %}
+                <p class="memory-preview">{{ memory.preview }}</p>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="memories-empty">
+        <div class="memories-empty-icon" aria-hidden="true">♡</div>
+        <h3>No memories opened yet</h3>
+        <p>Your opened letters and memories will appear here.</p>
+    </div>
+    {% endif %}
 </section>
 
 {% endblock %}

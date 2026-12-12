@@ -4,4 +4,17 @@ home_bp = Blueprint('home', __name__)
 
 @home_bp.route('/')
 def home():
-    return render_template('pages/home.html')
+    opened_memories = []
+
+    return render_template(
+        'pages/home.html',
+        letters_created=0,
+        upcoming_letters=0,
+        opened_letters=0,
+        opened_memories=opened_memories,
+        dashboard={
+            'letters_created': 0,
+            'upcoming_letters': 0,
+            'opened_letters': 0,
+        },
+    )
