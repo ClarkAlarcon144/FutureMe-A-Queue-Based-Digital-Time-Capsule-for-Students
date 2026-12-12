@@ -55,26 +55,42 @@ field {
     justify-content: space-between;
 }
 
-#save-letter {
-    width: 30%;
-    height: auto;
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
-    max-width: 100%;
-    height: auto;
-}
-
-#save-letter:hover {
-    filter: saturate(200%);
-}
-
 .input-field {
     border-radius: 8px;
-    border: 1px #ccc;
+    border: 1px solid #ccc;
     height: 50px;
     font-size: 25px;
     padding: 10px;
+}
+
+.letter-content-field {
+    min-height: 180px;
+    resize: vertical;
+    font: inherit;
+}
+
+.form-error {
+    margin-bottom: 18px;
+    color: var(--redtext);
+    font-weight: 700;
+}
+
+.save-letter-button {
+    display: block;
+    min-width: 180px;
+    margin: 0 auto;
+    padding: 14px 22px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--heading1);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.save-letter-button:hover {
+    filter: saturate(1.4);
 }
 
 label {

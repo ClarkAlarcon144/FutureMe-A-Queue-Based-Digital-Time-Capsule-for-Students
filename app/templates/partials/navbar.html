@@ -1,31 +1,31 @@
 <nav class="navbar" aria-label="Primary navigation">
     <div class="picture">
-        <img src="static/images/Ellipse 1.png" alt="">
+        <img src="{{ url_for('static', filename='images/Ellipse 1.png') }}" alt="">
     </div>
 
     <div class="picture">
-        <img src="static/images/Ellipse 2.png" alt="">
+        <img src="{{ url_for('static', filename='images/Ellipse 2.png') }}" alt="">
     </div>
 
     <div class="picture">
-        <img src="static/images/Suleyap.png" alt="FutureMe">
+        <img src="{{ url_for('static', filename='images/Suleyap.png') }}" alt="FutureMe">
     </div>
 
     <div id="house" class="picture">
-        <a href="">
-            <img src="static/images/house.png" alt="Home">
+        <a href="{{ url_for('home.home') }}">
+            <img src="{{ url_for('static', filename='images/house.png') }}" alt="Home">
         </a>
     </div>
 
     <div class="nav-links">
-        <a href="/">Home</a>
-        <a href="/write-letter" >Write a Letter</a>
-        <a href="/my-letters">My Letters</a>
-        <a href="/profile">Profile</a>
-        <a class="redtext" href="/">Log Out</a>
+        <a href="{{ url_for('home.home') }}">Home</a>
+        <a href="{{ url_for('letters.write_letter') }}">Write a Letter</a>
+        <a href="{{ url_for('letters.letters') }}">My Letters</a>
+        <a href="{{ url_for('profile.profile') }}">Profile</a>
+        <a class="redtext" href="{{ url_for('home.home') }}">Log Out</a>
     </div>
 
     <button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
-        <img id="theme-icon" src="static/images/sun.png" alt="">
+        <img id="theme-icon" src="{{ url_for('static', filename='images/sun.png') }}" alt="">
     </button>
 </nav>
