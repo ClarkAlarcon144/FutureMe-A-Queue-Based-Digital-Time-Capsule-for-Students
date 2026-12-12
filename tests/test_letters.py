@@ -29,7 +29,7 @@ class LetterHistoryTestCase(unittest.TestCase):
     def test_saving_a_letter_adds_history_and_detail_view(self):
         response = self.save_letter(
             'Graduation day',
-            (date.today() + timedelta(days=2)).isoformat(),
+            date.today().isoformat(),
             'Dear future me',
         )
 
@@ -41,6 +41,22 @@ class LetterHistoryTestCase(unittest.TestCase):
         detail = self.client.get('/my-letters/1')
         self.assertEqual(detail.status_code, 200)
         self.assertIn(b'Dear future me', detail.data)
+
+    def test_future_letter_is_hidden_and_cannot_be_opened(self):
+        self.save_letter(
+            'A future secret',
+            (date.today() + timedelta(days=2)).isoformat(),
+            'This content must stay hidden',
+        )
+
+        history = self.client.get('/my-letters')
+        self.assertIn(b'A future secret', history.data)
+        self.assertNotIn(b'This content must stay hidden', history.data)
+        self.assertIn(b'Locked', history.data)
+        self.assertEqual(
+            self.client.get('/my-letters/1').status_code,
+            403,
+        )
 
     def test_search_and_delivery_status_filters(self):
         self.save_letter(

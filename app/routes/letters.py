@@ -113,6 +113,8 @@ def view_letter(letter_id):
     ).fetchone()
     if letter is None:
         abort(404)
+    if letter['receive_date'] > date.today().isoformat():
+        abort(403)
 
     db = get_db()
     db.execute(

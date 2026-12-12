@@ -56,10 +56,16 @@
                 </span>
             </div>
             <h2>{{ letter.title }}</h2>
-            <p class="letter-preview">{{ letter.content }}</p>
+            {% if letter.status == 'upcoming' %}
+            <p class="letter-preview">Available on {{ letter.receive_date }}</p>
+            <span class="letter-view-link letter-view-link-locked" aria-disabled="true">
+                Locked <span aria-hidden="true">🔒</span>
+            </span>
+            {% else %}
             <a class="letter-view-link" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}">
                 View letter <span aria-hidden="true">→</span>
             </a>
+            {% endif %}
         </article>
         {% endfor %}
     </div>
