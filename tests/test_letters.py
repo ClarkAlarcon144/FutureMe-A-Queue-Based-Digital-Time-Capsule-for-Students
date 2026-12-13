@@ -48,7 +48,7 @@ class LetterHistoryTestCase(unittest.TestCase):
         self.assertEqual(detail.status_code, 200)
         self.assertIn(b'Dear future me', detail.data)
 
-    def test_future_letter_can_be_opened_from_history(self):
+    def test_future_letter_cannot_be_opened_before_delivery(self):
         self.save_letter(
             'A future secret',
             (date.today() + timedelta(days=2)).isoformat(),
@@ -58,14 +58,30 @@ class LetterHistoryTestCase(unittest.TestCase):
         history = self.client.get('/my-letters')
         self.assertIn(b'A future secret', history.data)
         self.assertNotIn(b'This content must stay hidden', history.data)
-        self.assertIn(b'View letter', history.data)
         detail = self.client.get('/my-letters/1')
-        self.assertEqual(detail.status_code, 200)
-        self.assertIn(b'This content must stay hidden', detail.data)
-        opened = self.client.get('/my-letters?status=opened')
-        self.assertIn(b'A future secret', opened.data)
+        self.assertEqual(detail.status_code, 403)
+        self.assertNotIn(b'This content must stay hidden', detail.data)
         upcoming = self.client.get('/my-letters?status=upcoming')
-        self.assertNotIn(b'A future secret', upcoming.data)
+        self.assertIn(b'A future secret', upcoming.data)
+
+    def test_opened_letter_cannot_be_accessed_again(self):
+        self.save_letter(
+            'A one-time letter',
+            date.today().isoformat(),
+            'Visible only once',
+        )
+
+        first_view = self.client.get('/my-letters/1')
+        self.assertEqual(first_view.status_code, 200)
+        self.assertIn(b'Visible only once', first_view.data)
+
+        second_view = self.client.get('/my-letters/1')
+        self.assertEqual(second_view.status_code, 410)
+        self.assertNotIn(b'Visible only once', second_view.data)
+
+        opened = self.client.get('/my-letters?status=opened')
+        self.assertIn(b'A one-time letter', opened.data)
+        self.assertNotIn(b'View letter', opened.data)
 
     def test_search_and_delivery_status_filters(self):
         self.save_letter(
@@ -104,7 +120,7 @@ class LetterHistoryTestCase(unittest.TestCase):
     def test_missing_letter_returns_not_found(self):
         self.assertEqual(self.client.get('/my-letters/999').status_code, 404)
 
-    def test_editing_a_letter_updates_its_title_date_and_content(self):
+    def test_letter_edit_route_is_removed(self):
         self.save_letter(
             'Original title',
             date.today().isoformat(),
@@ -112,41 +128,7 @@ class LetterHistoryTestCase(unittest.TestCase):
         )
 
         edit_page = self.client.get('/my-letters/1/edit')
-        self.assertEqual(edit_page.status_code, 200)
-        self.assertIn(b'Original title', edit_page.data)
-
-        response = self.client.post('/my-letters/1/edit', data={
-            'letter-title': 'Updated title',
-            'date': (date.today() + timedelta(days=3)).isoformat(),
-            'letter-content': 'Updated content',
-        })
-
-        self.assertEqual(response.status_code, 302)
-        history = self.client.get('/my-letters')
-        self.assertIn(b'Updated title', history.data)
-        self.assertIn((date.today() + timedelta(days=3)).isoformat().encode(), history.data)
-        self.assertNotIn(b'Original title', history.data)
-
-        detail = self.client.get('/my-letters/1')
-        self.assertIn(b'Updated content', detail.data)
-
-    def test_invalid_letter_edit_does_not_change_saved_letter(self):
-        self.save_letter(
-            'Original title',
-            date.today().isoformat(),
-            'Original content',
-        )
-
-        response = self.client.post('/my-letters/1/edit', data={
-            'letter-title': 'Changed title',
-            'date': 'not-a-date',
-            'letter-content': 'Changed content',
-        })
-
-        self.assertEqual(response.status_code, 400)
-        detail = self.client.get('/my-letters/1')
-        self.assertIn(b'Original title', detail.data)
-        self.assertIn(b'Original content', detail.data)
+        self.assertEqual(edit_page.status_code, 404)
 
     def test_delete_removes_a_letter_and_unknown_ids_return_not_found(self):
         self.save_letter(
