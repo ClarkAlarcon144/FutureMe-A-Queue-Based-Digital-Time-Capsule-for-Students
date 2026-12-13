@@ -32,7 +32,7 @@
         <p class="form-error" role="alert">{{ error }}</p>
         {% endif %}
 
-        <form class="write-letter-fields" method="post">
+        <form class="write-letter-fields" method="post" enctype="multipart/form-data">
             <field>
                 <label for="letter-title">Letter Title</label>
                 <input type="text" class="input-field" name="letter-title" id="letter-title" maxlength="120" required value="{{ form_data.get('title', '') }}" placeholder="e.g. My Graduation Day">
@@ -57,8 +57,14 @@
             </field>
             
             <field class="input-field">
-                <label for="image-upload">Attach an image</label>
-                <input type="file" id="image-upload" name="image-upload" placeholder="no file chosen"></input>
+                <label for="image-content">Attach an image (optional)</label>
+                <input
+                    type="file"
+                    name="image-content"
+                    id="image-content"
+                    accept="image/png, image/jpeg, image/webp"
+                >
+
             </field>
             
             <button type="submit" class="save-letter-button">Save Letter</button>
