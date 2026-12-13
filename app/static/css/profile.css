@@ -1,0 +1,539 @@
+/* Change these two lines to match the fonts in the Figma file. */
+.profile-page,
+.modal-overlay {
+    --profile-font: 'Abhaya Libre', Georgia, 'Times New Roman', serif;
+    --profile-script: 'Dancing Script', cursive;
+    --profile-ink: #8f1d4a;
+    --profile-cover: #bfa1a3;
+    --profile-tabs: color-mix(in srgb, var(--navbar) 78%, #a53860);
+    --modal-bg: #ebd0d7;
+    --modal-border: #7a3535;
+    --field-bg: rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="dark"] .profile-page,
+[data-theme="dark"] .modal-overlay {
+    --profile-ink: var(--text1);
+    --profile-cover: #5b4651;
+    --profile-tabs: color-mix(in srgb, var(--navbar) 80%, #000000);
+    --modal-bg: #3a2733;
+    --modal-border: #c98fa7;
+    --field-bg: rgba(0, 0, 0, 0.3);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---------- page + hill background ---------- */
+
+.profile-page {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 13vh);
+    font-family: var(--profile-font);
+}
+
+/* ---------- cover photo ---------- */
+
+.profile-cover {
+    position: relative;
+    height: clamp(150px, 21vw, 235px);
+    background: var(--profile-cover);
+    box-shadow: 0 6px 6px -2px rgba(0, 0, 0, 0.28);
+    z-index: 1;
+}
+
+.profile-cover-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-cover-form {
+    position: absolute;
+    right: clamp(16px, 3.3vw, 36px);
+    bottom: clamp(12px, 2.5vw, 28px);
+}
+
+.profile-cover-button {
+    display: inline-block;
+    padding: 10px clamp(16px, 2.6vw, 30px);
+    border-radius: 8px;
+    background: #d98aa0;
+    color: #6b1f3a;
+    font-size: clamp(1rem, 1.9vw, 1.45rem);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.profile-cover-button:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+
+/* ---------- avatar + identity band ---------- */
+
+.profile-band {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(16px, 2.2vw, 24px);
+    padding: 0 clamp(16px, 3.3vw, 36px);
+    background: var(--navbar);
+}
+
+.profile-avatar-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    width: clamp(120px, 20.7vw, 228px);
+    margin-top: calc(-0.59 * clamp(120px, 20.7vw, 228px));
+    margin-bottom: 24px;
+    z-index: 2;
+}
+
+.profile-avatar {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #ffe9ee;
+    color: var(--heading1);
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-avatar-button {
+    position: absolute;
+    left: 50%;
+    bottom: 8%;
+    transform: translateX(-50%);
+    padding: 3px 18px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff9fb4, #ffb26b);
+    color: #ffffff;
+    font-size: clamp(0.8rem, 1.5vw, 1.05rem);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    transition: filter 0.2s ease;
+}
+
+.profile-avatar-button:hover {
+    filter: brightness(1.07);
+}
+
+.profile-cover-form:focus-within .profile-cover-button,
+.profile-avatar-button:focus-visible {
+    outline: 3px solid rgba(165, 56, 96, 0.5);
+    outline-offset: 3px;
+}
+
+.profile-identity {
+    min-width: 0;
+    padding: 14px 0 14px;
+}
+
+.profile-name {
+    color: var(--text1);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.profile-handle {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.profile-username {
+    color: #b5476f;
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    font-weight: 600;
+}
+
+[data-theme="dark"] .profile-username {
+    color: #f0a8c0;
+}
+
+.profile-pill {
+    padding: 1px 14px;
+    border-radius: 999px;
+    background: #d98a9c;
+    color: #ffffff;
+    font-size: clamp(0.85rem, 1.5vw, 1rem);
+    font-weight: 700;
+}
+
+.profile-bio {
+    margin-top: 4px;
+    color: var(--text1);
+    font-family: var(--profile-script);
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- tabs ---------- */
+
+.profile-tabs {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 clamp(16px, 3.3vw, 36px);
+    background: var(--profile-tabs);
+}
+
+.profile-tab-links {
+    display: flex;
+    gap: clamp(14px, 2vw, 24px);
+}
+
+.profile-tab {
+    display: inline-block;
+    padding: 8px 0 7px;
+    border-bottom: 3px solid transparent;
+    color: var(--profile-ink);
+    font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.profile-tab.active {
+    border-bottom-color: var(--profile-ink);
+}
+
+.profile-tab:hover {
+    opacity: 0.8;
+}
+
+.profile-edit-link {
+    margin-right: 0;
+}
+
+/* ---------- tab content ---------- */
+
+.profile-content {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    padding: 24px clamp(16px, 3.3vw, 36px) 64px;
+    color: var(--profile-ink);
+    /* background.png is 1440x1568 and its hilltop sits ~60% down, so the
+       offset below keeps the crest about 70px under the tabs at any width. The max()
+       makes the image grow on tall, narrow screens so it never runs out. */
+    background-color: #8a9f4b;
+    background-image: var(--bgimage);
+    background-repeat: no-repeat;
+    --hill-width: max(100vw, 110vh);
+    background-size: var(--hill-width) auto;
+    background-position: center calc(70px - 0.659 * var(--hill-width));
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+}
+
+[data-theme="dark"] .profile-content {
+    background-color: #2d3520;
+    text-shadow: none;
+}
+
+/* Darkens the hill in dark mode; a separate layer so it can fade. */
+.profile-content::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(24, 24, 24, 0.62);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+[data-theme="dark"] .profile-content::before {
+    opacity: 1;
+}
+
+/* ---------- About / Photos content ---------- */
+
+.profile-info-title {
+    font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+    font-weight: 600;
+}
+
+.profile-info {
+    margin-top: 2px;
+}
+
+.profile-info div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.profile-info dd {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.profile-empty {
+    max-width: 460px;
+    padding: 22px 26px;
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--text1);
+    box-shadow: 0 8px 24px rgba(63, 60, 60, 0.12);
+}
+
+.profile-empty h2 {
+    margin-bottom: 4px;
+    color: var(--profile-ink);
+}
+
+.profile-notice {
+    margin-bottom: 14px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--navbar);
+    color: var(--text1);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.profile-notice-error {
+    background: rgba(175, 71, 71, 0.16);
+    color: var(--redtext);
+}
+
+/* ---------- Edit Profile window ---------- */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    padding: 16px;
+    overflow-y: auto;
+    font-family: var(--profile-font);
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.profile-modal {
+    position: relative;
+    width: min(520px, 100%);
+    margin: auto;
+    padding: 20px 26px 30px;
+    border: 5px dashed var(--modal-border);
+    border-radius: 8px;
+    background: var(--modal-bg);
+    color: var(--profile-ink);
+}
+
+.profile-modal h2 {
+    margin-bottom: 8px;
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.modal-row {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.modal-row label {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.modal-row input,
+.modal-row textarea,
+.modal-row select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid rgba(143, 29, 74, 0.28);
+    border-radius: 6px;
+    background: var(--field-bg);
+    color: var(--text1);
+    font: 1.05rem var(--profile-font);
+}
+
+.modal-row textarea {
+    resize: vertical;
+}
+
+.modal-row input:focus-visible,
+.modal-row textarea:focus-visible,
+.modal-row select:focus-visible {
+    outline: 3px solid rgba(165, 56, 96, 0.4);
+    outline-offset: 1px;
+}
+
+.modal-save {
+    display: block;
+    width: 68%;
+    margin: 26px auto 0;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #ffc7c7, #fff0de);
+    color: #7d0f3b;
+    font: 600 1.1rem 'Poppins', Arial, sans-serif;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.modal-save:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+}
+
+/* ---------- Edit avatar window ---------- */
+
+.avatar-picker {
+    width: min(510px, 100%);
+    padding: 36px clamp(20px, 6vw, 40px);
+}
+
+.avatar-picker .profile-notice {
+    margin: -12px 0 20px;
+    text-align: center;
+}
+
+.avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(18px, 5vw, 34px) 12px;
+    justify-items: center;
+}
+
+.avatar-choice {
+    display: block;
+    width: clamp(78px, 24vw, 122px);
+    aspect-ratio: 1;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.avatar-choice img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+button.avatar-choice {
+    box-shadow: 0 3px 7px rgba(0, 0, 0, 0.3);
+}
+
+.avatar-choice:hover {
+    transform: scale(1.06);
+}
+
+.avatar-choice.selected {
+    outline: 4px solid var(--profile-ink);
+    outline-offset: 3px;
+}
+
+button.avatar-choice:focus-visible,
+#avatar-input:focus-visible + .avatar-upload {
+    outline: 4px solid rgba(165, 56, 96, 0.6);
+    outline-offset: 3px;
+}
+
+/* ---------- Theme change fade ----------
+   Same 0.3s ease fade the rest of the site uses (body in base.css), so the
+   profile page switches between light and dark like every other page. */
+
+.profile-cover,
+.profile-band,
+.profile-tabs,
+.profile-tab,
+.profile-name,
+.profile-username,
+.profile-bio,
+.profile-info-title,
+.profile-empty,
+.profile-empty h2,
+.profile-notice,
+.profile-modal,
+.modal-row input,
+.modal-row textarea,
+.modal-row select {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.profile-content {
+    transition: background-color 0.3s ease, color 0.3s ease, text-shadow 0.3s ease;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 700px) {
+    .profile-band {
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        text-align: center;
+    }
+
+    .profile-avatar-wrap {
+        margin-bottom: 8px;
+    }
+
+    .profile-cover-form {
+        top: 12px;
+        bottom: auto;
+    }
+
+    .profile-handle {
+        justify-content: center;
+    }
+
+    .modal-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .modal-save {
+        width: 100%;
+    }
+}

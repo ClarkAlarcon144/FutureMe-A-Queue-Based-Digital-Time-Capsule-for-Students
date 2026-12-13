@@ -1,6 +1,3 @@
-* {
-    transition: 0.3s ease;
-}
 .write-letter-section {
     display: flex;
     flex-direction: column;

@@ -1,8 +1,16 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 
 from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 from app.database import get_db
+
+from .letter_queue import LetterQueue
+
+from pathlib import Path
+from uuid import uuid4
+
+from flask import current_app
+from werkzeug.utils import secure_filename
 
 letters_bp = Blueprint('letters', __name__)
 write_letter_bp = Blueprint('write-letter', __name__)
@@ -25,6 +33,8 @@ def _letter_form_data():
         return form_data, 'Please enter a valid delivery date.'
     if parsed_date.isoformat() != form_data['receive_date']:
         return form_data, 'Please enter a valid delivery date.'
+    if parsed_date < date.today():
+        return form_data, 'You cannot choose a date in the past.'
 
     return form_data, None
 
@@ -43,18 +53,42 @@ def write_letter():
                 today=today
             ), 400
 
+        # Handle optional image upload
+        image = request.files.get('image-content')
+        image_filename = None
+
+        if image and image.filename:
+            allowed_extensions = {'png', 'jpg', 'jpeg', 'webp'}
+
+            original_filename = secure_filename(image.filename)
+
+            if (
+                not original_filename
+                or '.' not in original_filename
+                or original_filename.rsplit('.', 1)[1].lower() not in allowed_extensions
+            ):
+                return render_template(
+                    'pages/write_letter.html',
+                    form_data=form_data,
+                    error='Please upload a PNG, JPG, JPEG, or WEBP image.',
+                    today=today
+                ), 400
+
+            extension = original_filename.rsplit('.', 1)[1].lower()
+            image_filename = f'{uuid4().hex}.{extension}'
+
+            upload_folder = Path(current_app.root_path) / 'static' / 'uploads'
+            upload_folder.mkdir(parents=True, exist_ok=True)
+
+            image.save(upload_folder / image_filename)
+
+        form_data['image'] = image_filename
+        
         db = get_db()
-        db.execute(
-            'INSERT INTO letters (title, receive_date, content, created_at) '
-            'VALUES (?, ?, ?, ?)',
-            (
-                form_data['title'],
-                form_data['receive_date'],
-                form_data['content'],
-                datetime.now(timezone.utc).isoformat(timespec='seconds'),
-            ),
-        )
-        db.commit()
+        queue = LetterQueue(db)
+    
+        queue.enqueue(form_data)
+
         return redirect(url_for('letters.letters', saved='1'))
 
     return render_template(
@@ -103,7 +137,7 @@ def letters():
     query = 'SELECT id, title, receive_date, content, opened_at FROM letters'
     if conditions:
         query += ' WHERE ' + ' AND '.join(conditions)
-    query += ' ORDER BY receive_date DESC, created_at DESC'
+    query += ' ORDER BY receive_date ASC, created_at ASC'
     letters = get_db().execute(query, parameters).fetchall()
     today = date.today().isoformat()
     letter_items = [
@@ -127,28 +161,34 @@ def letters():
         deleted=request.args.get('deleted') == '1',
     )
 
-
 @letters_bp.route('/my-letters/<int:letter_id>')
 def view_letter(letter_id):
-    letter = get_db().execute(
-        'SELECT id, title, receive_date, content, created_at, opened_at '
+    db = get_db()
+
+    letter = db.execute(
+        'SELECT id, title, receive_date, content, created_at, opened_at, image '
         'FROM letters WHERE id = ?',
         (letter_id,),
     ).fetchone()
+
     if letter is None:
         abort(404)
 
+    # Prevent opening letters before their delivery date
     if letter['receive_date'] > date.today().isoformat():
         abort(403)
-    created_date = datetime.fromisoformat(letter['created_at']).strftime('%B %d, %Y')
 
+    # Only dequeue if the letter hasn't been opened yet
     if letter['opened_at'] is None:
-        db = get_db()
-        db.execute(
-            'UPDATE letters SET opened_at = ? WHERE id = ? AND opened_at IS NULL',
-            (datetime.now(timezone.utc).isoformat(timespec='seconds'), letter_id),
-        )
-        db.commit()
+        queue = LetterQueue(db)
+        letter = queue.dequeue(letter_id)
+
+        if letter is None:
+            abort(409)
+
+    created_date = datetime.fromisoformat(
+        letter['created_at']
+    ).strftime('%B %d, %Y')
 
     return render_template(
         'pages/view_letter.html',
@@ -156,4 +196,3 @@ def view_letter(letter_id):
         created_date=created_date,
         status='opened',
     )
-

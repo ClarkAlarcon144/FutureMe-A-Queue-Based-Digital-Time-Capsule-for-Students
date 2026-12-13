@@ -3,15 +3,194 @@
 {% block title %}My Profile | FutureMe{% endblock %}
 
 {% block styles %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;600;700&family=Dancing+Script:wght@500&family=Poppins:wght@600&display=swap">
 <link rel="stylesheet"
       href="{{ url_for('static', filename='css/profile.css') }}">
 {% endblock %}
 
 {% block content %}
 
-<section class="profile-section">
-    <h1>My Profile</h1>
-    <!-- Profile content goes here -->
-</section>
+<div class="profile-page">
 
+    <header class="profile-hero">
+        <div class="profile-cover">
+            {% if cover_url %}
+            <img class="profile-cover-image" src="{{ cover_url }}" alt="Cover photo">
+            {% endif %}
+            <form class="profile-upload profile-cover-form" method="post"
+                  action="{{ url_for('profile.upload_cover') }}" enctype="multipart/form-data">
+                <label class="profile-cover-button" for="cover-input">
+                    {% if cover_url %}Change Cover Photo{% else %}Add Cover Photo{% endif %}
+                </label>
+                <input class="visually-hidden" type="file" id="cover-input" name="cover"
+                       accept="image/png,image/jpeg,image/gif,image/webp" data-autosubmit>
+                <noscript><button type="submit">Upload</button></noscript>
+            </form>
+        </div>
+
+        <div class="profile-band">
+            <div class="profile-avatar-wrap">
+                <div class="profile-avatar">
+                    {% if avatar_url %}
+                    <img src="{{ avatar_url }}" alt="Your avatar">
+                    {% else %}
+                    <span aria-hidden="true">{{ initials }}</span>
+                    {% endif %}
+                </div>
+                <a class="profile-avatar-button" href="{{ url_for('profile.choose_avatar') }}">Edit avatar</a>
+            </div>
+
+            <div class="profile-identity">
+                <h1 class="profile-name">{{ profile.display_name }}</h1>
+                {% if profile.username or profile.pronouns %}
+                <p class="profile-handle">
+                    {% if profile.username %}<span class="profile-username">@{{ profile.username }}</span>{% endif %}
+                    {% if profile.pronouns %}<span class="profile-pill">{{ profile.pronouns }}</span>{% endif %}
+                </p>
+                {% endif %}
+                {% if profile.bio %}
+                <p class="profile-bio">{{ profile.bio }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <nav class="profile-tabs" aria-label="Profile sections">
+            <div class="profile-tab-links">
+                <a class="profile-tab{% if tab == 'about' %} active{% endif %}"
+                   href="{{ url_for('profile.profile') }}"
+                   {% if tab == 'about' %}aria-current="page"{% endif %}>About</a>
+                <a class="profile-tab{% if tab == 'photos' %} active{% endif %}"
+                   href="{{ url_for('profile.profile', tab='photos') }}"
+                   {% if tab == 'photos' %}aria-current="page"{% endif %}>Photos</a>
+            </div>
+            <a class="profile-tab profile-edit-link" href="{{ url_for('profile.edit_profile') }}">Edit Profile</a>
+        </nav>
+    </header>
+
+    <section class="profile-content">
+        {% if updated %}
+        <p class="profile-notice" role="status">Profile updated.</p>
+        {% endif %}
+        {% if error and not editing and not picking_avatar %}
+        <p class="profile-notice profile-notice-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        {% if tab == 'photos' %}
+        <div class="profile-empty">
+            <h2>Photos</h2>
+            <p>No photos yet. Pictures you attach to your letters will show up here.</p>
+        </div>
+        {% else %}
+        <h2 class="profile-info-title">Personal Information</h2>
+        <dl class="profile-info">
+            <div><dt>Address:</dt><dd>{{ profile.address or '—' }}</dd></div>
+            <div><dt>Birthday:</dt><dd>{{ birthday_display or '—' }}</dd></div>
+            <div><dt>Civil Status:</dt><dd>{{ profile.civil_status or '—' }}</dd></div>
+            <div><dt>Pronouns:</dt><dd>{{ profile.pronouns or '—' }}</dd></div>
+        </dl>
+        {% endif %}
+    </section>
+
+</div>
+
+{% if picking_avatar %}
+<div class="modal-overlay">
+    <a class="modal-backdrop" href="{{ url_for('profile.profile') }}" aria-label="Close without changing your avatar"></a>
+
+    <form class="profile-modal avatar-picker" method="post" action="{{ url_for('profile.choose_avatar') }}"
+          enctype="multipart/form-data" role="dialog" aria-modal="true" aria-label="Choose your avatar">
+        {% if error %}
+        <p class="profile-notice profile-notice-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <div class="avatar-grid">
+            {% for choice in avatar_choices %}
+            <button type="submit" name="preset" value="{{ choice.id }}"
+                    class="avatar-choice{% if choice.selected %} selected{% endif %}"
+                    aria-label="{{ choice.label }}"{% if choice.selected %} aria-pressed="true"{% endif %}>
+                <img src="{{ choice.thumb_url }}" alt="">
+            </button>
+            {% endfor %}
+
+            <input class="visually-hidden" type="file" id="avatar-input" name="avatar"
+                   accept="image/png,image/jpeg,image/gif,image/webp" data-autosubmit>
+            <label class="avatar-choice avatar-upload" for="avatar-input">
+                <img src="{{ url_for('static', filename='images/avatars/upload-plus.png') }}"
+                     alt="Upload your own picture">
+            </label>
+        </div>
+        <noscript><button type="submit" class="modal-save">Upload picture</button></noscript>
+    </form>
+</div>
+{% endif %}
+
+{% if editing %}
+<div class="modal-overlay">
+    <a class="modal-backdrop" href="{{ url_for('profile.profile') }}" aria-label="Close without saving"></a>
+
+    <form class="profile-modal" method="post" action="{{ url_for('profile.edit_profile') }}"
+          role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title">Personal Information</h2>
+
+        {% if error %}
+        <p class="profile-notice profile-notice-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <div class="modal-row">
+            <label for="display-name">Name:</label>
+            <input type="text" id="display-name" name="display-name" required autofocus
+                   maxlength="{{ limits.name }}" value="{{ form_data.get('display_name', '') }}">
+        </div>
+
+        <div class="modal-row">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" maxlength="31"
+                   placeholder="e.g. dierain" value="{{ form_data.get('username', '') }}">
+        </div>
+
+        <div class="modal-row">
+            <label for="bio">Bio:</label>
+            <textarea id="bio" name="bio" rows="2"
+                      maxlength="{{ limits.bio }}">{{ form_data.get('bio', '') }}</textarea>
+        </div>
+
+        <div class="modal-row">
+            <label for="address">Address:</label>
+            <input type="text" id="address" name="address" maxlength="{{ limits.address }}"
+                   value="{{ form_data.get('address', '') }}">
+        </div>
+
+        <div class="modal-row">
+            <label for="birthday">Birthday:</label>
+            <input type="date" id="birthday" name="birthday" value="{{ form_data.get('birthday', '') }}">
+        </div>
+
+        <div class="modal-row">
+            <label for="civil-status">Civil Status:</label>
+            <select id="civil-status" name="civil-status">
+                <option value="">Prefer not to say</option>
+                {% for status in civil_statuses %}
+                <option value="{{ status }}"{% if form_data.get('civil_status') == status %} selected{% endif %}>{{ status }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="modal-row">
+            <label for="pronouns">Pronouns:</label>
+            <input type="text" id="pronouns" name="pronouns" maxlength="{{ limits.pronouns }}"
+                   placeholder="e.g. she/her" value="{{ form_data.get('pronouns', '') }}">
+        </div>
+
+        <button type="submit" class="modal-save">Save Changes</button>
+    </form>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
 {% endblock %}

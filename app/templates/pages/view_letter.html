@@ -29,6 +29,15 @@
             {{ created_date }}
         </p>
 
+        {% if letter.image %}
+            <div class="letter-image">
+                <img
+                    src="{{ url_for('static', filename='uploads/' ~ letter.image) }}"
+                    alt="Image attached to {{ letter.title }}"
+                >
+            </div>
+        {% endif %}
+
         <div class="letter-detail-content">{{ letter.content }}</div>
 
         <div class="letter-card-actions">

@@ -4,7 +4,7 @@
     --text1: #3f3c3c;
     --text2: #6b3535; 
     --heading1: #a53860;
-    --card: #efc5cd;;
+    --card: #fee4e8;
     --redtext: #af4747;
     --browntext: #6a3535;
 
@@ -38,4 +38,15 @@ body {
     color: var(--text1);
 
     transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+nav {
+    transition: background-color 0.3s ease;
+}
+
+button,
+a {
+    transition: background-color 0.2s ease,
+                color 0.2s ease,
+                filter 0.2s ease;
 }

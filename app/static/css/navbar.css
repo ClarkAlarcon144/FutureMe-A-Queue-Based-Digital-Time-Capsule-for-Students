@@ -160,3 +160,19 @@
         height: 40px;
     }
 }
+
+
+.sun-icon,
+.moon-icon {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+}
+
+[data-theme="light"] .moon-icon {
+    display: none;
+}
+
+[data-theme="dark"] .sun-icon {
+    display: none;
+}
