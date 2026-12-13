@@ -22,7 +22,7 @@
         <a href="/write-letter" >Write a Letter</a>
         <a href="/my-letters">My Letters</a>
         <a href="/profile">Profile</a>
-        <a class="redtext" href="/">Log Out</a>
+        <a class="redtext" href="{{ url_for('auth.logout') }}">Log Out</a>
     </div>
 
     <button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
