@@ -7,46 +7,111 @@
 {% endblock %}
 
 {% block content %}
-<section class="letters-section" aria-labelledby="letter-title">
-    {% if request.args.get('source') == 'memories' %}
-    <a class="letters-back-link" href="{{ url_for('home.home') }}">← Back to Memories</a>
+<section class="opened-letter-page" aria-labelledby="letter-title">
+    <header class="opened-letter-header">
+        <div>
+            <h1>My Letters</h1>
+            <p>For a Future Self</p>
+        </div>
+        <span class="title-heart" aria-hidden="true">♡</span>
+    </header>
+
+    {% if revealed %}
+    <div class="capsule-unlocked">Your capsule is opened!</div>
     {% else %}
-    <a class="letters-back-link" href="{{ url_for('letters.letters') }}">← Back to My Letters</a>
+    <div class="capsule-unlocked">Your capsule is unlocked!</div>
     {% endif %}
 
-    <article class="letter-detail">
-        <div class="letter-card-topline">
-            <p class="letter-date">For {{ letter.receive_date }}</p>
-            <span class="letter-status letter-status-{{ status }}">
-                Opened
-            </span>
-        </div>
+    <div class="opened-letter-body">
+        {% if revealed %}
+        <article class="revealed-letter revealed-letter-page" id="revealed-letter">
+            <div class="revealed-letter-details">
+                <div>
+                    <span>Sent by:</span>
+                    <strong>{{ sender_name }}</strong>
+                </div>
+                <div>
+                    <span>Received by:</span>
+                    <strong>{{ recipient_name }}</strong>
+                    {% if recipient_email %}<small>{{ recipient_email }}</small>{% endif %}
+                </div>
+                <div>
+                    <span>Unlocks on:</span>
+                    <strong>{{ receive_label }}</strong>
+                </div>
+            </div>
 
-        <h1 id="letter-title">{{ letter.title }}</h1>
+            <h2 id="letter-title">{{ letter.title }}</h2>
+            <div class="letter-detail-content">
+                <span class="letter-content-label">Dear Future Me,</span>
+                {{ letter.content }}
+            </div>
 
-        <p class="letter-created-date">
-            <span class="created-label">Written on</span>
-            {{ created_date }}
+            {% if request.args.get('source') == 'memories' %}
+            <a class="back-capsule-button" href="{{ url_for('home.home') }}">Back to Memories</a>
+            {% else %}
+            <a class="back-capsule-button" href="{{ url_for('letters.write_letter') }}">Create a Capsule</a>
+            {% endif %}
+        </article>
+
+        {% else %}
+        <p class="letter-greeting">Hello,</p>
+        <p class="letter-announcement">
+            The time capsule from <strong>{{ sender_name }}</strong> is now unlocked and<br>
+            ready to view!
         </p>
 
-        {% if letter.image %}
-            <div class="letter-image">
+        <article class="capsule-details">
+            <span class="capsule-details-badge">Capsule details</span>
+
+            <div class="capsule-details-copy">
+                <dl>
+                    <div>
+                        <dt>Sent by:</dt>
+                        <dd>{{ sender_name }}</dd>
+                    </div>
+                    <div>
+                        <dt>Received by:</dt>
+                        <dd>{{ recipient_name }}</dd>
+                        {% if recipient_email %}<dd class="recipient-email">{{ recipient_email }}</dd>{% endif %}
+                    </div>
+                    <div>
+                        <dt>Unlocks on:</dt>
+                        <dd>{{ receive_label }}</dd>
+                    </div>
+                    <div>
+                        <dt>Files:</dt>
+                        <dd>{{ 1 if letter.image else 0 }}</dd>
+                    </div>
+                    <div>
+                        <dt>Capsule name:</dt>
+                        <dd>{{ letter.title }}</dd>
+                    </div>
+                </dl>
+                <p class="detail-word-count">{{ word_count }} words · Written {{ created_date }}</p>
+            </div>
+
+            {% if letter.image %}
+            <div class="attached-image-panel">
                 <img
                     src="{{ url_for('static', filename='uploads/' ~ letter.image) }}"
                     alt="Image attached to {{ letter.title }}"
                 >
             </div>
+            {% endif %}
+        </article>
+
+        <a class="view-capsule-button" href="{{ url_for('letters.view_capsule', letter_id=letter.id, source=request.args.get('source')) }}">
+            View Your Capsule Now
+        </a>
         {% endif %}
 
-        <div class="letter-detail-content">{{ letter.content }}</div>
-
-        <div class="letter-card-actions">
-            <form method="post"
-                  action="{{ url_for('letters.delete_letter', letter_id=letter.id) }}"
-                  onsubmit="return confirm('Delete this letter permanently?');">
-                <button class="letter-delete-button" type="submit">Delete letter</button>
-            </form>
-        </div>
-    </article>
+        <form class="opened-letter-delete"
+              method="post"
+              action="{{ url_for('letters.delete_letter', letter_id=letter.id) }}"
+              onsubmit="return confirm('Delete this letter permanently?');">
+            <button type="submit">Delete letter</button>
+        </form>
+    </div>
 </section>
 {% endblock %}

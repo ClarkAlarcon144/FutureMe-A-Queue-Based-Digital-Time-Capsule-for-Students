@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, redirect, render_template, request, session, url_for
 
 from app.database import get_db
 
@@ -143,6 +143,10 @@ def letters():
     letter_items = [
         {
             **dict(letter),
+            'receive_label': datetime.strptime(
+                letter['receive_date'], '%Y-%m-%d'
+            ).strftime('%B %d, %Y at 12 AM'),
+            'word_count': len((letter['content'] or '').split()),
             'status': (
                 'opened' if letter['opened_at']
                 else 'ready' if letter['receive_date'] <= today
@@ -189,10 +193,68 @@ def view_letter(letter_id):
     created_date = datetime.fromisoformat(
         letter['created_at']
     ).strftime('%B %d, %Y')
+    receive_label = datetime.strptime(
+        letter['receive_date'], '%Y-%m-%d'
+    ).strftime('%B %d, %Y at 12 AM')
+    profile = db.execute(
+        'SELECT display_name FROM profile WHERE id = 1'
+    ).fetchone()
+    word_count = len((letter['content'] or '').split())
 
     return render_template(
         'pages/view_letter.html',
         letter=letter,
         created_date=created_date,
+        receive_label=receive_label,
+        word_count=word_count,
+        sender_name=session.get('user_name') or (profile['display_name'] if profile else 'Me'),
+        sender_email=session.get('user_email') or '',
+        recipient_name=(profile['display_name'] if profile else 'Me'),
+        recipient_email=session.get('user_email') or '',
+        revealed=False,
+        status='opened',
+    )
+
+
+@letters_bp.route('/my-letters/<int:letter_id>/capsule')
+def view_capsule(letter_id):
+    db = get_db()
+    letter = db.execute(
+        'SELECT id, title, receive_date, content, created_at, opened_at, image '
+        'FROM letters WHERE id = ?',
+        (letter_id,),
+    ).fetchone()
+
+    if letter is None:
+        abort(404)
+    if letter['receive_date'] > date.today().isoformat():
+        abort(403)
+    if letter['opened_at'] is None:
+        queue = LetterQueue(db)
+        letter = queue.dequeue(letter_id)
+        if letter is None:
+            abort(409)
+
+    created_date = datetime.fromisoformat(
+        letter['created_at']
+    ).strftime('%B %d, %Y')
+    receive_label = datetime.strptime(
+        letter['receive_date'], '%Y-%m-%d'
+    ).strftime('%B %d, %Y at 12 AM')
+    profile = db.execute(
+        'SELECT display_name FROM profile WHERE id = 1'
+    ).fetchone()
+
+    return render_template(
+        'pages/view_letter.html',
+        letter=letter,
+        created_date=created_date,
+        receive_label=receive_label,
+        word_count=len((letter['content'] or '').split()),
+        sender_name=session.get('user_name') or (profile['display_name'] if profile else 'Me'),
+        sender_email=session.get('user_email') or '',
+        recipient_name=(profile['display_name'] if profile else 'Me'),
+        recipient_email=session.get('user_email') or '',
+        revealed=True,
         status='opened',
     )
