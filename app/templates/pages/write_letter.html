@@ -40,7 +40,14 @@
 
             <field>
                 <label for="date">When do you want to receive this?</label>
-                <input type="date" class="input-field" name="date" id="date" required value="{{ form_data.get('receive_date', '') }}">
+                <input
+                    type="date"
+                    class="input-field"
+                    name="date"
+                    id="date"
+                    required
+                    min="{{ today }}"
+                >
             </field>
             
             <field>
@@ -61,3 +68,4 @@
 </section>
 
 {% endblock %}
+

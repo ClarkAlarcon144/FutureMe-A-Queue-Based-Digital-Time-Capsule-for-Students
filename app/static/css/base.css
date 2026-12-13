@@ -1,22 +1,30 @@
 :root {
     --background: #ffffff;
-    --navbar: #ffced8;
+    --navbar: #fbbcc9;
     --text1: #3f3c3c;
     --text2: #6b3535; 
     --heading1: #a53860;
-    --card: #f5f5f5;
+    --card: #efc5cd;;
     --redtext: #af4747;
     --browntext: #6a3535;
 
     --bgimage: url("/static/images/background.png");
+
+    --rectangle-left-gradient: #fee4e8;
+    --rectangle-right-gradient: #e6a6b6;
 }
 
 [data-theme="dark"] {
     --background: #181818;
     --navbar: #582947;
     --text1: #ffeab4;
-    --card: #303030;
+    --card: #a27689;
     --redtext: #af4747;
+
+    --bgimage: url("/static/images/dark background.png");
+
+    --rectangle-left-gradient: #dea4b0;
+    --rectangle-right-gradient: #7c556c;
 }
 
 * {
