@@ -53,7 +53,7 @@
         {% if opened_memories %}
         <div class="memories-grid">
             {% for memory in opened_memories %}
-            <article class="memory-card">
+            <a class="memory-card" href="{{ url_for('letters.view_letter', letter_id=memory.id, source='memories') }}">
                 {% if memory.image_url %}
                 <img class="memory-image" src="{{ memory.image_url }}" alt="">
                 {% endif %}
@@ -63,8 +63,9 @@
                     {% if memory.preview %}
                     <p class="memory-preview">{{ memory.preview }}</p>
                     {% endif %}
+                    <span class="memory-view-link">View memory <span aria-hidden="true">→</span></span>
                 </div>
-            </article>
+            </a>
             {% endfor %}
         </div>
         {% else %}

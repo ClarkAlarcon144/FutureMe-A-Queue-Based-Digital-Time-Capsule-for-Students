@@ -8,7 +8,11 @@
 
 {% block content %}
 <section class="letters-section" aria-labelledby="letter-title">
+    {% if request.args.get('source') == 'memories' %}
+    <a class="letters-back-link" href="{{ url_for('home.home') }}">← Back to Memories</a>
+    {% else %}
     <a class="letters-back-link" href="{{ url_for('letters.letters') }}">← Back to My Letters</a>
+    {% endif %}
 
     <article class="letter-detail">
         <div class="letter-card-topline">
