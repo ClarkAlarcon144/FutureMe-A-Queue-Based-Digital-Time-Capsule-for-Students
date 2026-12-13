@@ -33,6 +33,8 @@ git checkout feature/your-feature-name
 git merge main
 ```
 
+
+
 **4. Save your changes (UPDATE: DO THIS AFTER YOU'RE DONE CODING)**
 ```bash
 git add .
