@@ -61,6 +61,34 @@
                 <h2>{{ letter.title }}</h2>
                 {% if letter.status == 'upcoming' %}
                 <p class="letter-preview">Available on {{ letter.receive_date }}</p>
+                <p id="countdown">Loading...</p>
+
+                <script>
+                    // Receive the target date from Flask
+                    const targetDate = new Date("{{ letter.receive_date }}").getTime();
+
+                    const timer = setInterval(function() {
+                        const now = new Date().getTime();
+                        const distance = targetDate - now;
+
+                        // Stop the timer when the countdown finishes
+                        if (distance < 0) {
+                            clearInterval(timer);
+                            document.getElementById("countdown").innerHTML = "EXPIRED";
+                            return;
+                        }
+
+                        // Time calculations for days, hours, minutes, and seconds
+                        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                        // Display the result
+                        document.getElementById("countdown").innerHTML = 
+                            `${days}d ${hours}h ${minutes}m ${seconds}s`;
+                    }, 1000);
+                </script>
 
                 {% elif letter.status == 'ready' %}
                 <a class="letter-view-link" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}">
