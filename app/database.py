@@ -61,6 +61,8 @@ def init_db():
             get_db().execute(
                 f"ALTER TABLE profile ADD COLUMN {column} TEXT NOT NULL DEFAULT ''"
             )
+    if 'image' not in columns:
+        get_db().execute('ALTER TABLE letters ADD COLUMN image TEXT')
     get_db().commit()
 
 

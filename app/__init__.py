@@ -4,10 +4,15 @@ import os
 
 def create_app(test_config=None):
     app = Flask(__name__)
+
+    app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5 MB
+
     app.config.from_mapping(
         DATABASE=os.path.join(app.instance_path, 'futureme.sqlite3'),
         SECRET_KEY='futureme-development-secret',
+        UPLOAD_FOLDER=os.path.join(app.root_path, 'uploads'),
     )
+
     if test_config:
         app.config.update(test_config)
 
