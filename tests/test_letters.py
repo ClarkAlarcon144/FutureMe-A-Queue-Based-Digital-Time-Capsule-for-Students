@@ -15,6 +15,12 @@ class LetterHistoryTestCase(unittest.TestCase):
             'DATABASE': database_path,
         })
         self.client = self.app.test_client()
+        self.client.post('/signup', data={
+            'name': 'Letter Test User',
+            'email': 'letters@example.com',
+            'password': 'password123',
+            'confirm_password': 'password123',
+        })
 
     def tearDown(self):
         self.temp_dir.cleanup()

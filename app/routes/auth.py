@@ -8,10 +8,29 @@ from werkzeug.security import check_password_hash, generate_password_hash
 auth_bp = Blueprint("auth", __name__)
 
 
+@auth_bp.before_app_request
+def require_authentication():
+    endpoint = request.endpoint
+    if endpoint == "static" or endpoint in {
+        "auth.login",
+        "auth.signup",
+        "auth.account_create",
+    }:
+        if session.get("user_email") and endpoint in {"auth.login", "auth.signup"}:
+            return redirect(url_for("home.home"))
+        return None
+
+    if not session.get("user_email"):
+        return redirect(url_for("auth.login"))
+
+
 def init_db(app):
     """Create the SQLite account table when the app starts."""
     os.makedirs(app.instance_path, exist_ok=True)
-    database = os.path.join(app.instance_path, "futureme.sqlite3")
+    database = app.config.get("AUTH_DATABASE", app.config["DATABASE"])
+    database_directory = os.path.dirname(database)
+    if database_directory:
+        os.makedirs(database_directory, exist_ok=True)
     app.config["AUTH_DATABASE"] = database
 
     connection = sqlite3.connect(database)

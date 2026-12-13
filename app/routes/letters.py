@@ -19,9 +19,6 @@ def _letter_form_data():
     if not all(form_data.values()) or len(form_data['title']) > 120:
         return form_data, 'Enter a title (up to 120 characters), delivery date, and letter.'
 
-    if receive_date < date.today().isoformat():
-            return form_data, 'You cannot choose a date in the past.'
-    
     try:
         parsed_date = date.fromisoformat(form_data['receive_date'])
     except ValueError:
@@ -58,6 +55,7 @@ def write_letter():
             ),
         )
         db.commit()
+        return redirect(url_for('letters.letters', saved='1'))
 
     return render_template(
         'pages/write_letter.html',
