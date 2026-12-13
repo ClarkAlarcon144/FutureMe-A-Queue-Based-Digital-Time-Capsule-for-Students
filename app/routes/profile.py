@@ -19,6 +19,20 @@ PRONOUNS_MAX = 20
 CIVIL_STATUSES = ('Single', 'In a relationship', 'Married', 'Separated', 'Divorced', 'Widowed')
 USERNAME_RE = re.compile(r'^[A-Za-z0-9_.]{3,30}$')
 MAX_IMAGE_BYTES = 3 * 1024 * 1024
+
+# Ready-made avatars shown in the "Edit avatar" window, in display order.
+# To add one: put <id>.png (336px) and <id>-thumb.png (168px) in
+# app/static/images/avatars/ and add a line here.
+AVATAR_PRESETS = (
+    ('bow', 'Girl with a pink bow'),
+    ('strawberry', 'Girl holding a strawberry'),
+    ('headphones', 'Girl with headphones'),
+    ('glasses', 'Girl with glasses'),
+    ('curly', 'Boy with curly hair'),
+    ('serious', 'Boy with a serious look'),
+)
+PRESET_PREFIX = 'preset:'
+UPLOAD_NAME_RE = re.compile(r'[0-9a-f]{32}\.(png|jpg|gif|webp)')
 PROFILE_FIELDS = (
     'display_name', 'username', 'bio', 'address', 'birthday',
     'civil_status', 'pronouns', 'avatar', 'cover', 'created_at',
@@ -47,6 +61,38 @@ def _format_birthday(value):
 
 def _upload_url(filename):
     return url_for('profile.uploaded_file', filename=filename) if filename else None
+
+
+def _preset_ids():
+    return [preset_id for preset_id, _ in AVATAR_PRESETS]
+
+
+def _current_preset(avatar):
+    if avatar.startswith(PRESET_PREFIX) and avatar[len(PRESET_PREFIX):] in _preset_ids():
+        return avatar[len(PRESET_PREFIX):]
+    return None
+
+
+def _avatar_url(avatar):
+    preset = _current_preset(avatar)
+    if preset:
+        return url_for('static', filename=f'images/avatars/{preset}.png')
+    if avatar.startswith(PRESET_PREFIX):
+        return None  # a preset that no longer exists: fall back to initials
+    return _upload_url(avatar)
+
+
+def _avatar_choices(avatar):
+    selected = _current_preset(avatar)
+    return [
+        {
+            'id': preset_id,
+            'label': label,
+            'thumb_url': url_for('static', filename=f'images/avatars/{preset_id}-thumb.png'),
+            'selected': preset_id == selected,
+        }
+        for preset_id, label in AVATAR_PRESETS
+    ]
 
 
 def _profile_form_data():
@@ -84,13 +130,16 @@ def _profile_form_data():
     return data, None
 
 
-def _render_profile(profile, editing=False, form_data=None, error=None, status=200):
+def _render_profile(profile, editing=False, picking_avatar=False, form_data=None,
+                    error=None, status=200):
     tab = 'photos' if request.args.get('tab') == 'photos' else 'about'
     return render_template(
         'pages/profile.html',
         profile=profile,
         initials=_initials(profile['display_name']),
-        avatar_url=_upload_url(profile['avatar']),
+        avatar_url=_avatar_url(profile['avatar']),
+        avatar_choices=_avatar_choices(profile['avatar']) if picking_avatar else [],
+        picking_avatar=picking_avatar,
         cover_url=_upload_url(profile['cover']),
         birthday_display=_format_birthday(profile['birthday']),
         tab=tab,
@@ -148,23 +197,36 @@ def _image_type(data):
     return None
 
 
-def _save_profile_image(field, column):
+def _replace_profile_image(column, new_value):
+    """Point the profile at a new image and delete the old upload, if there was one."""
+    db = get_db()
+    previous = db.execute(f'SELECT {column} FROM profile WHERE id = 1').fetchone()[column]
+    db.execute(f'UPDATE profile SET {column} = ? WHERE id = 1', (new_value,))
+    db.commit()
+
+    if previous and UPLOAD_NAME_RE.fullmatch(previous):
+        try:
+            os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'], previous))
+        except OSError:
+            pass
+
+
+def _save_profile_image(field, column, picking_avatar=False):
+    def fail(message):
+        return _render_profile(
+            _get_profile(), picking_avatar=picking_avatar, error=message, status=400,
+        )
+
     upload = request.files.get(field)
     if upload is None or not upload.filename:
-        return _render_profile(
-            _get_profile(), error='Please choose an image to upload.', status=400,
-        )
+        return fail('Please choose an image to upload.')
 
     data = upload.read(MAX_IMAGE_BYTES + 1)
     if len(data) > MAX_IMAGE_BYTES:
-        return _render_profile(
-            _get_profile(), error='That image is too large (3 MB maximum).', status=400,
-        )
+        return fail('That image is too large (3 MB maximum).')
     extension = _image_type(data)
     if extension is None:
-        return _render_profile(
-            _get_profile(), error='Please upload a PNG, JPG, GIF or WebP image.', status=400,
-        )
+        return fail('Please upload a PNG, JPG, GIF or WebP image.')
 
     folder = current_app.config['UPLOAD_FOLDER']
     os.makedirs(folder, exist_ok=True)
@@ -172,22 +234,26 @@ def _save_profile_image(field, column):
     with open(os.path.join(folder, filename), 'wb') as saved:
         saved.write(data)
 
-    db = get_db()
-    previous = db.execute(f'SELECT {column} FROM profile WHERE id = 1').fetchone()[column]
-    db.execute(f'UPDATE profile SET {column} = ? WHERE id = 1', (filename,))
-    db.commit()
-
-    if previous:
-        try:
-            os.remove(os.path.join(folder, os.path.basename(previous)))
-        except OSError:
-            pass
+    _replace_profile_image(column, filename)
     return redirect(url_for('profile.profile', updated='1'))
 
 
-@profile_bp.route('/profile/avatar', methods=['POST'])
-def upload_avatar():
-    return _save_profile_image('avatar', 'avatar')
+@profile_bp.route('/profile/avatar', methods=['GET', 'POST'])
+def choose_avatar():
+    if request.method == 'GET':
+        return _render_profile(_get_profile(), picking_avatar=True)
+
+    if 'preset' in request.form:
+        preset_id = request.form['preset']
+        if preset_id not in _preset_ids():
+            return _render_profile(
+                _get_profile(), picking_avatar=True,
+                error='Please choose one of the avatars.', status=400,
+            )
+        _replace_profile_image('avatar', PRESET_PREFIX + preset_id)
+        return redirect(url_for('profile.profile', updated='1'))
+
+    return _save_profile_image('avatar', 'avatar', picking_avatar=True)
 
 
 @profile_bp.route('/profile/cover', methods=['POST'])
