@@ -223,6 +223,85 @@ class ProfileTestCase(unittest.TestCase):
             with self.subTest(path):
                 self.assertEqual(self.client.get(path).status_code, 404)
 
+    # ----- avatar picker -----
+
+    def test_edit_avatar_opens_a_picker_with_presets_and_an_upload_button(self):
+        page = self.client.get('/profile/avatar')
+
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'role="dialog"', page.data)
+        self.assertEqual(page.data.count(b'name="preset"'), 6)
+        self.assertIn(b'type="file"', page.data)
+        self.assertIn(b'Upload your own picture', page.data)
+        self.assertIn(b'href="/profile/avatar">Edit avatar</a>',
+                      self.client.get('/profile').data)
+
+    def test_every_preset_has_its_image_files(self):
+        from app.routes.profile import AVATAR_PRESETS
+
+        folder = os.path.join(self.app.static_folder, 'images', 'avatars')
+        for preset_id, _ in AVATAR_PRESETS:
+            for name in (f'{preset_id}.png', f'{preset_id}-thumb.png'):
+                with self.subTest(name):
+                    self.assertTrue(os.path.exists(os.path.join(folder, name)))
+        self.assertTrue(os.path.exists(os.path.join(folder, 'upload-plus.png')))
+
+    def test_choosing_a_preset_sets_the_avatar(self):
+        response = self.client.post('/profile/avatar', data={'preset': 'glasses'})
+
+        self.assertEqual(response.status_code, 302)
+        page = self.client.get('/profile')
+        self.assertIn(b'/static/images/avatars/glasses.png', page.data)
+        self.assertNotIn(b'profile-avatar"><span', page.data)
+
+    def test_current_preset_is_marked_in_the_picker(self):
+        self.client.post('/profile/avatar', data={'preset': 'bow'})
+
+        page = self.client.get('/profile/avatar')
+
+        self.assertRegex(page.data, rb'class="avatar-choice selected"\s+aria-label="Girl with a pink bow" aria-pressed="true"')
+        self.assertEqual(page.data.count(b'avatar-choice selected'), 1)
+
+    def test_unknown_preset_is_rejected(self):
+        for bad in ('nope', '../../etc/passwd', ''):
+            with self.subTest(bad):
+                response = self.client.post('/profile/avatar', data={'preset': bad})
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(b'role="dialog"', response.data)
+                self.assertIn(b'Please choose one of the avatars.', response.data)
+
+    def test_choosing_a_preset_deletes_the_previous_upload(self):
+        self.upload('/profile/avatar', 'avatar', PNG)
+        self.assertEqual(len(self.uploaded_files()), 1)
+
+        self.client.post('/profile/avatar', data={'preset': 'curly'})
+
+        self.assertEqual(self.uploaded_files(), [])
+
+    def test_uploading_after_a_preset_works(self):
+        self.client.post('/profile/avatar', data={'preset': 'curly'})
+
+        response = self.upload('/profile/avatar', 'avatar', PNG)
+
+        self.assertEqual(response.status_code, 302)
+        page = self.client.get('/profile')
+        self.assertRegex(page.data, rb'/uploads/[0-9a-f]{32}\.png')
+        self.assertNotIn(b'avatars/curly.png', page.data)
+
+    def test_bad_upload_from_the_picker_shows_the_error_inside_it(self):
+        response = self.upload('/profile/avatar', 'avatar', b'not an image', 'x.png')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b'role="dialog"', response.data)
+        self.assertIn(b'PNG, JPG, GIF or WebP', response.data)
+
+    def test_preset_choice_survives_app_restart(self):
+        self.client.post('/profile/avatar', data={'preset': 'serious'})
+
+        page = self.make_app().test_client().get('/profile')
+
+        self.assertIn(b'/static/images/avatars/serious.png', page.data)
+
     # ----- persistence -----
 
     def test_profile_survives_app_restart(self):

@@ -40,13 +40,7 @@
                     <span aria-hidden="true">{{ initials }}</span>
                     {% endif %}
                 </div>
-                <form class="profile-upload profile-avatar-form" method="post"
-                      action="{{ url_for('profile.upload_avatar') }}" enctype="multipart/form-data">
-                    <label class="profile-avatar-button" for="avatar-input">Edit avatar</label>
-                    <input class="visually-hidden" type="file" id="avatar-input" name="avatar"
-                           accept="image/png,image/jpeg,image/gif,image/webp" data-autosubmit>
-                    <noscript><button type="submit">Upload</button></noscript>
-                </form>
+                <a class="profile-avatar-button" href="{{ url_for('profile.choose_avatar') }}">Edit avatar</a>
             </div>
 
             <div class="profile-identity">
@@ -80,7 +74,7 @@
         {% if updated %}
         <p class="profile-notice" role="status">Profile updated.</p>
         {% endif %}
-        {% if error and not editing %}
+        {% if error and not editing and not picking_avatar %}
         <p class="profile-notice profile-notice-error" role="alert">{{ error }}</p>
         {% endif %}
 
@@ -102,6 +96,37 @@
 
 </div>
 
+{% if picking_avatar %}
+<div class="modal-overlay">
+    <a class="modal-backdrop" href="{{ url_for('profile.profile') }}" aria-label="Close without changing your avatar"></a>
+
+    <form class="profile-modal avatar-picker" method="post" action="{{ url_for('profile.choose_avatar') }}"
+          enctype="multipart/form-data" role="dialog" aria-modal="true" aria-label="Choose your avatar">
+        {% if error %}
+        <p class="profile-notice profile-notice-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <div class="avatar-grid">
+            {% for choice in avatar_choices %}
+            <button type="submit" name="preset" value="{{ choice.id }}"
+                    class="avatar-choice{% if choice.selected %} selected{% endif %}"
+                    aria-label="{{ choice.label }}"{% if choice.selected %} aria-pressed="true"{% endif %}>
+                <img src="{{ choice.thumb_url }}" alt="">
+            </button>
+            {% endfor %}
+
+            <input class="visually-hidden" type="file" id="avatar-input" name="avatar"
+                   accept="image/png,image/jpeg,image/gif,image/webp" data-autosubmit>
+            <label class="avatar-choice avatar-upload" for="avatar-input">
+                <img src="{{ url_for('static', filename='images/avatars/upload-plus.png') }}"
+                     alt="Upload your own picture">
+            </label>
+        </div>
+        <noscript><button type="submit" class="modal-save">Upload picture</button></noscript>
+    </form>
+</div>
+{% endif %}
+
 {% if editing %}
 <div class="modal-overlay">
     <a class="modal-backdrop" href="{{ url_for('profile.profile') }}" aria-label="Close without saving"></a>
@@ -117,13 +142,13 @@
         <div class="modal-row">
             <label for="display-name">Name:</label>
             <input type="text" id="display-name" name="display-name" required autofocus
-                   maxlength="{{ limits.name }}" value="{{ form_data.get('display_name', '') }}" required>
+                   maxlength="{{ limits.name }}" value="{{ form_data.get('display_name', '') }}">
         </div>
 
         <div class="modal-row">
             <label for="username">Username:</label>
             <input type="text" id="username" name="username" maxlength="31"
-                   placeholder="e.g. User" value="{{ form_data.get('username', '') }}" required>
+                   placeholder="e.g. dierain" value="{{ form_data.get('username', '') }}">
         </div>
 
         <div class="modal-row">
