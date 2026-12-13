@@ -17,12 +17,23 @@ git pull origin main
 
 **2. Create your own feature branch**
 
+# IF CREATING A NEW BRANCH
 Use a descriptive name based on the feature you're working on.
 ```bash
 git checkout -b feature/your-feature-name
 ```
 
-**3. Save your changes (Consult me if may idadagdag/iibahin kayo)**
+# IF EXISTING BRANCH
+```bash
+git checkout feature/your-feature-name
+```
+
+**3. Update your feature branch with the latest main (UPDATE: DO THIS BEFORE CODING ANYTHING)**
+```bash
+git merge main
+```
+
+**4. Save your changes (UPDATE: DO THIS AFTER YOU'RE DONE CODING)**
 ```bash
 git add .
 git commit -m "Describe your changes"
