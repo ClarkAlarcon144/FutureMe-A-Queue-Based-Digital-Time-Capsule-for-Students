@@ -16,7 +16,6 @@ def close_db(error=None):
     if db is not None:
         db.close()
 
-
 def init_db():
     get_db().executescript(
         """
