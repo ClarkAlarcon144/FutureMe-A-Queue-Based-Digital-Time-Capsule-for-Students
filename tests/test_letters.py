@@ -58,7 +58,7 @@ class LetterHistoryTestCase(unittest.TestCase):
         upcoming = self.client.get('/my-letters?status=upcoming')
         self.assertIn(b'A future secret', upcoming.data)
 
-    def test_opened_letter_cannot_be_accessed_again(self):
+    def test_opened_letter_remains_accessible_in_memories(self):
         self.save_letter(
             'A one-time letter',
             date.today().isoformat(),
@@ -70,12 +70,21 @@ class LetterHistoryTestCase(unittest.TestCase):
         self.assertIn(b'Visible only once', first_view.data)
 
         second_view = self.client.get('/my-letters/1')
-        self.assertEqual(second_view.status_code, 410)
-        self.assertNotIn(b'Visible only once', second_view.data)
+        self.assertEqual(second_view.status_code, 200)
+        self.assertIn(b'Visible only once', second_view.data)
 
         opened = self.client.get('/my-letters?status=opened')
         self.assertIn(b'A one-time letter', opened.data)
-        self.assertNotIn(b'View letter', opened.data)
+        self.assertIn(b'View letter', opened.data)
+
+        home = self.client.get('/')
+        self.assertIn(b'A one-time letter', home.data)
+        self.assertIn(b'/my-letters/1?source=memories', home.data)
+
+        memory_view = self.client.get('/my-letters/1?source=memories')
+        self.assertEqual(memory_view.status_code, 200)
+        self.assertIn(b'Visible only once', memory_view.data)
+        self.assertIn(b'Back to Memories', memory_view.data)
 
     def test_search_and_delivery_status_filters(self):
         self.save_letter(

@@ -108,6 +108,15 @@
     border-radius: 16px;
     background: var(--card);
     box-shadow: 0 8px 24px rgba(63, 60, 60, 0.1);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.memory-card:hover,
+.memory-card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(63, 60, 60, 0.16);
 }
 
 .memory-image {
@@ -137,6 +146,13 @@
 
 .memory-preview {
     line-height: 1.5;
+}
+
+.memory-view-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--heading1);
+    font-weight: 700;
 }
 
 .memories-empty {

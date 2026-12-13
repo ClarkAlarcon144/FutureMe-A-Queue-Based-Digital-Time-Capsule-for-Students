@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from flask import Blueprint, render_template
 
@@ -8,7 +8,27 @@ home_bp = Blueprint('home', __name__)
 
 @home_bp.route('/')
 def home():
+    db = get_db()
+    opened_rows = db.execute(
+        'SELECT id, title, content, opened_at '
+        'FROM letters '
+        'WHERE opened_at IS NOT NULL '
+        'ORDER BY opened_at DESC, id DESC'
+    ).fetchall()
     opened_memories = []
+    for letter in opened_rows:
+        preview = letter['content'].strip().replace('\r', ' ').replace('\n', ' ')
+        if len(preview) > 140:
+            preview = preview[:137].rstrip() + '...'
+        opened_at = datetime.fromisoformat(letter['opened_at'])
+        opened_memories.append({
+            'id': letter['id'],
+            'title': letter['title'],
+            'opened_at': opened_at.strftime('%B %d, %Y'),
+            'preview': preview,
+            'image_url': None,
+        })
+
     counts = get_db().execute(
         'SELECT COUNT(*) AS total, '
         'SUM(CASE WHEN receive_date > ? THEN 1 ELSE 0 END) AS upcoming, '

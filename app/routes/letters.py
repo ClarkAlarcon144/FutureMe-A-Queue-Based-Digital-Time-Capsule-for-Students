@@ -19,9 +19,6 @@ def _letter_form_data():
     if not all(form_data.values()) or len(form_data['title']) > 120:
         return form_data, 'Enter a title (up to 120 characters), delivery date, and letter.'
 
-    if receive_date < date.today().isoformat():
-            return form_data, 'You cannot choose a date in the past.'
-    
     try:
         parsed_date = date.fromisoformat(form_data['receive_date'])
     except ValueError:
@@ -58,6 +55,7 @@ def write_letter():
             ),
         )
         db.commit()
+        return redirect(url_for('letters.letters', saved='1'))
 
     return render_template(
         'pages/write_letter.html',
@@ -140,21 +138,17 @@ def view_letter(letter_id):
     if letter is None:
         abort(404)
 
-    if letter['opened_at'] is not None:
-        abort(410)
-
     if letter['receive_date'] > date.today().isoformat():
         abort(403)
     created_date = datetime.fromisoformat(letter['created_at']).strftime('%B %d, %Y')
 
-    db = get_db()
-    cursor = db.execute(
-        'UPDATE letters SET opened_at = ? WHERE id = ? AND opened_at IS NULL',
-        (datetime.now(timezone.utc).isoformat(timespec='seconds'), letter_id),
-    )
-    db.commit()
-    if cursor.rowcount != 1:
-        abort(410)
+    if letter['opened_at'] is None:
+        db = get_db()
+        db.execute(
+            'UPDATE letters SET opened_at = ? WHERE id = ? AND opened_at IS NULL',
+            (datetime.now(timezone.utc).isoformat(timespec='seconds'), letter_id),
+        )
+        db.commit()
 
     return render_template(
         'pages/view_letter.html',
