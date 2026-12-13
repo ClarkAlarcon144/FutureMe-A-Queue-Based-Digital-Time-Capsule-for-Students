@@ -65,45 +65,6 @@ def write_letter():
         today=today
     )
 
-@letters_bp.route('/my-letters/<int:letter_id>/edit', methods=['GET', 'POST'])
-def edit_letter(letter_id):
-    db = get_db()
-    letter = db.execute(
-        'SELECT id, title, receive_date, content FROM letters WHERE id = ?',
-        (letter_id,),
-    ).fetchone()
-    if letter is None:
-        abort(404)
-
-    if request.method == 'POST':
-        form_data, error = _letter_form_data()
-        if error:
-            return render_template(
-                'pages/write_letter.html',
-                form_data=form_data,
-                error=error,
-                editing=True,
-            ), 400
-
-        db.execute(
-            'UPDATE letters SET title = ?, receive_date = ?, content = ? WHERE id = ?',
-            (
-                form_data['title'],
-                form_data['receive_date'],
-                form_data['content'],
-                letter_id,
-            ),
-        )
-        db.commit()
-        return redirect(url_for('letters.letters', updated='1'))
-
-    return render_template(
-        'pages/write_letter.html',
-        form_data=dict(letter),
-        editing=True,
-    )
-
-
 @letters_bp.route('/my-letters/<int:letter_id>/delete', methods=['POST'])
 def delete_letter(letter_id):
     db = get_db()
@@ -165,7 +126,6 @@ def letters():
         search=search,
         status=status,
         saved=request.args.get('saved') == '1',
-        updated=request.args.get('updated') == '1',
         deleted=request.args.get('deleted') == '1',
     )
 
@@ -173,21 +133,28 @@ def letters():
 @letters_bp.route('/my-letters/<int:letter_id>')
 def view_letter(letter_id):
     letter = get_db().execute(
-        'SELECT id, title, receive_date, content, created_at '
+        'SELECT id, title, receive_date, content, created_at, opened_at '
         'FROM letters WHERE id = ?',
         (letter_id,),
     ).fetchone()
     if letter is None:
         abort(404)
 
+    if letter['opened_at'] is not None:
+        abort(410)
+
+    if letter['receive_date'] > date.today().isoformat():
+        abort(403)
     created_date = datetime.fromisoformat(letter['created_at']).strftime('%B %d, %Y')
 
     db = get_db()
-    db.execute(
+    cursor = db.execute(
         'UPDATE letters SET opened_at = ? WHERE id = ? AND opened_at IS NULL',
         (datetime.now(timezone.utc).isoformat(timespec='seconds'), letter_id),
     )
     db.commit()
+    if cursor.rowcount != 1:
+        abort(410)
 
     return render_template(
         'pages/view_letter.html',
