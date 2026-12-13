@@ -73,11 +73,17 @@ class LetterHistoryTestCase(unittest.TestCase):
 
         first_view = self.client.get('/my-letters/1')
         self.assertEqual(first_view.status_code, 200)
-        self.assertIn(b'Visible only once', first_view.data)
+        self.assertIn(b'Your capsule is unlocked!', first_view.data)
+        self.assertNotIn(b'Visible only once', first_view.data)
+        self.assertIn(b'/my-letters/1/capsule', first_view.data)
 
         second_view = self.client.get('/my-letters/1')
         self.assertEqual(second_view.status_code, 200)
-        self.assertIn(b'Visible only once', second_view.data)
+        self.assertNotIn(b'Visible only once', second_view.data)
+
+        capsule_view = self.client.get('/my-letters/1/capsule')
+        self.assertEqual(capsule_view.status_code, 200)
+        self.assertIn(b'Visible only once', capsule_view.data)
 
         opened = self.client.get('/my-letters?status=opened')
         self.assertIn(b'A one-time letter', opened.data)
