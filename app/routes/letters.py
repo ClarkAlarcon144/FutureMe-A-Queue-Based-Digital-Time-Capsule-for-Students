@@ -9,14 +9,19 @@ write_letter_bp = Blueprint('write-letter', __name__)
 
 
 def _letter_form_data():
+    receive_date = request.form.get('date', '').strip()
+
     form_data = {
         'title': request.form.get('letter-title', '').strip(),
-        'receive_date': request.form.get('date', '').strip(),
+        'receive_date': receive_date,
         'content': request.form.get('letter-content', '').strip(),
     }
     if not all(form_data.values()) or len(form_data['title']) > 120:
         return form_data, 'Enter a title (up to 120 characters), delivery date, and letter.'
 
+    if receive_date < date.today().isoformat():
+            return form_data, 'You cannot choose a date in the past.'
+    
     try:
         parsed_date = date.fromisoformat(form_data['receive_date'])
     except ValueError:
@@ -26,16 +31,19 @@ def _letter_form_data():
 
     return form_data, None
 
-
 @letters_bp.route('/write-letter', methods=['GET', 'POST'])
 def write_letter():
+    today = date.today().isoformat()
+
     if request.method == 'POST':
         form_data, error = _letter_form_data()
+
         if error:
             return render_template(
                 'pages/write_letter.html',
                 form_data=form_data,
                 error=error,
+                today=today
             ), 400
 
         db = get_db()
@@ -50,10 +58,12 @@ def write_letter():
             ),
         )
         db.commit()
-        return redirect(url_for('letters.letters', saved='1'))
 
-    return render_template('pages/write_letter.html', form_data={})
-
+    return render_template(
+        'pages/write_letter.html',
+        form_data={},
+        today=today
+    )
 
 @letters_bp.route('/my-letters/<int:letter_id>/edit', methods=['GET', 'POST'])
 def edit_letter(letter_id):
@@ -170,6 +180,8 @@ def view_letter(letter_id):
     if letter is None:
         abort(404)
 
+    created_date = datetime.fromisoformat(letter['created_at']).strftime('%B %d, %Y')
+
     db = get_db()
     db.execute(
         'UPDATE letters SET opened_at = ? WHERE id = ? AND opened_at IS NULL',
@@ -180,6 +192,7 @@ def view_letter(letter_id):
     return render_template(
         'pages/view_letter.html',
         letter=letter,
+        created_date=created_date,
         status='opened',
     )
 
