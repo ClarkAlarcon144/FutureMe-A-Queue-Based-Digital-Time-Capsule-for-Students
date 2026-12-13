@@ -117,13 +117,13 @@
         <div class="modal-row">
             <label for="display-name">Name:</label>
             <input type="text" id="display-name" name="display-name" required autofocus
-                   maxlength="{{ limits.name }}" value="{{ form_data.get('display_name', '') }}">
+                   maxlength="{{ limits.name }}" value="{{ form_data.get('display_name', '') }}" required>
         </div>
 
         <div class="modal-row">
             <label for="username">Username:</label>
             <input type="text" id="username" name="username" maxlength="31"
-                   placeholder="e.g. dierain" value="{{ form_data.get('username', '') }}">
+                   placeholder="e.g. User" value="{{ form_data.get('username', '') }}" required>
         </div>
 
         <div class="modal-row">
