@@ -24,3 +24,28 @@ imageInput.addEventListener('change', function () {
         imagePreview.appendChild(previewItem);
     });
 });
+
+const lightbox = document.getElementById('image-lightbox');
+const lightboxImage = document.getElementById('lightbox-image');
+const closeLightbox = document.getElementById('close-lightbox');
+
+imagePreview.addEventListener('click', function (event) {
+    const clickedImage = event.target.closest('img');
+
+    if (!clickedImage) return;
+
+    lightboxImage.src = clickedImage.src;
+    lightbox.classList.add('active');
+});
+
+closeLightbox.addEventListener('click', function () {
+    lightbox.classList.remove('active');
+    lightboxImage.src = '';
+});
+
+lightbox.addEventListener('click', function (event) {
+    if (event.target === lightbox) {
+        lightbox.classList.remove('active');
+        lightboxImage.src = '';
+    }
+});
