@@ -42,7 +42,30 @@
     background: rgba(175, 71, 71, 0.1);
 }
 
+.logout-form {
+    margin: 0;
+}
+
+.navbar .logout-button {
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: transparent;
+    color: var(--redtext);
+    font: inherit;
+    font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.navbar .logout-button:hover {
+    background: rgba(175, 71, 71, 0.1);
+    transform: translateY(-1px);
+}
+
 .navbar a:focus-visible,
+.navbar .logout-button:focus-visible,
 #theme-toggle:focus-visible {
     outline: 3px solid rgba(165, 56, 96, 0.32);
     outline-offset: 3px;
@@ -75,6 +98,23 @@
     justify-content: center;
     gap: clamp(2px, 0.5vw, 8px);
     margin-left: auto;
+}
+
+.navbar .profile-avatar {
+    width: clamp(42px, 5vw, 56px);
+    height: clamp(42px, 5vw, 56px);
+    flex: 0 0 auto;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid rgba(165, 56, 96, 0.35);
+    border-radius: 50%;
+    background: transparent;
+}
+
+.navbar .profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 #theme-toggle {
@@ -139,6 +179,17 @@
         white-space: nowrap;
     }
 
+    .nav-links .logout-form {
+        flex: 1 0 auto;
+    }
+
+    .navbar .logout-button {
+        width: 100%;
+        padding: 9px 8px;
+        font-size: 0.82rem;
+        white-space: nowrap;
+    }
+
     #theme-toggle {
         margin-left: 0;
     }
@@ -146,6 +197,11 @@
 
 @media (max-width: 520px) {
     .picture {
+        width: 38px;
+        height: 38px;
+    }
+
+    .navbar .profile-avatar {
         width: 38px;
         height: 38px;
     }

@@ -22,8 +22,19 @@
         <a href="/write-letter" >Write a Letter</a>
         <a href="/my-letters">My Letters</a>
         <a href="/profile">Profile</a>
-        <a class="redtext" href="{{ url_for('auth.logout') }}">Log Out</a>
+        <form class="logout-form" method="post" action="{{ url_for('auth.logout') }}"
+              onsubmit="return confirm('Are you sure you want to log out?')">
+            <button class="logout-button" type="submit">Log Out</button>
+        </form>
     </div>
+
+    <a class="profile-avatar" href="{{ url_for('profile.profile') }}"
+       aria-label="Profile picture">
+        {% if session.get('profile_image') %}
+        <img src="{{ url_for('profile.profile_photo', filename=session.get('profile_image')) }}"
+             alt="Profile picture">
+        {% endif %}
+    </a>
 
     <button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
         <img id="theme-icon" src="{{ url_for('static', filename='images/sun.png') }}" alt="">

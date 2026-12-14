@@ -6,6 +6,7 @@ def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_mapping(
         DATABASE=os.path.join(app.instance_path, 'futureme.sqlite3'),
+        PROFILE_UPLOAD_FOLDER=os.path.join(app.instance_path, "profile_uploads"),
         SECRET_KEY='futureme-development-secret',
     )
     if test_config:

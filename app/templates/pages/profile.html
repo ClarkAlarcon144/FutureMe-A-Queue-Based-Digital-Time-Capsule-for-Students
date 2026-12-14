@@ -11,7 +11,32 @@
 
 <section class="profile-section">
     <h1>My Profile</h1>
-    <!-- Profile content goes here -->
+    <div class="profile-card">
+        <div class="profile-preview" aria-label="Current profile picture">
+            {% if profile_image %}
+            <img src="{{ url_for('profile.profile_photo', filename=profile_image) }}"
+                 alt="Your profile picture">
+            {% endif %}
+        </div>
+        <p>{{ session.get('user_name', '') }}</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="profile-messages">
+                    {% for category, message in messages %}
+                    <li class="{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <form method="post" enctype="multipart/form-data">
+            <label for="profile-image">Choose a profile picture</label>
+            <input id="profile-image" name="profile_image" type="file"
+                   accept="image/png,image/jpeg,image/gif,image/webp" required>
+            <button type="submit">Update picture</button>
+        </form>
+    </div>
 </section>
 
 {% endblock %}
