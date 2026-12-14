@@ -1,11 +1,3 @@
-body {
-    min-height: 100vh;
-    background-image: var(--bgimage);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
 .letters-page {
     width: min(1140px, calc(100% - 48px));
     min-height: calc(100vh - 13vh);
@@ -910,6 +902,7 @@ body {
     flex-wrap: wrap;
     gap: 15px;
     margin-top: 25px;
+    margin-bottom: 30px;
 }
 
 .revealed-image-item {
@@ -926,4 +919,41 @@ body {
     height: 100%;
     display: block;
     object-fit: cover;
+}
+
+.revealed-image-item img {
+    cursor: zoom-in;
+}
+
+.image-lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.88);
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+}
+
+.image-lightbox.active {
+    display: flex;
+}
+
+.image-lightbox img {
+    max-width: 90vw;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.image-lightbox button {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 42px;
+    cursor: pointer;
 }

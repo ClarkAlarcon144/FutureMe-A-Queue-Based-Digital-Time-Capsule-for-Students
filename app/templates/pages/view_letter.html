@@ -54,6 +54,7 @@
                     <img
                         src="{{ url_for('static', filename='uploads/' ~ image) }}"
                         alt="Image {{ loop.index }} attached to {{ letter.title }}"
+                        onclick="openImage(this.src)"
                     >
                 </div>
                 {% endfor %}
@@ -66,6 +67,11 @@
             <a class="back-capsule-button" href="{{ url_for('letters.write_letter') }}">Create a Capsule</a>
             {% endif %}
         </article>
+
+        <div id="image-lightbox" class="image-lightbox" onclick="closeImage()">
+            <button type="button" onclick="closeImage()" aria-label="Close image">&times;</button>
+            <img id="expanded-image" src="" alt="Expanded attachment">
+        </div>
 
         {% else %}
         <p class="letter-greeting">Hello,</p>
@@ -130,4 +136,22 @@
         </form>
     </div>
 </section>
+
+{% block scripts %}
+<script>
+    function openImage(src) {
+        document.getElementById("expanded-image").src = src;
+        document.getElementById("image-lightbox").classList.add("active");
+    }
+
+    function closeImage() {
+        document.getElementById("image-lightbox").classList.remove("active");
+    }
+
+    document.getElementById("expanded-image").addEventListener("click", function(event) {
+        event.stopPropagation();
+    });
+</script>
+{% endblock %}
+
 {% endblock %}
