@@ -55,18 +55,18 @@
                 <label for="letter-content">Your Letter</label>
                 <textarea class="input-field letter-content-field" name="letter-content" id="letter-content" required placeholder="Dear future...">{{ form_data.get('content', '') }}</textarea>
             </field>
-            
+
             <field class="input-field" id="image-field-container">
-                <label for="image-content">Attach an image (optional)</label>
+                <label for="image-content">Attach images (optional)</label>
                 <div id="image-field">
                     <input
                         type="file"
                         name="image-content"
                         id="image-content"
                         accept="image/png, image/jpeg, image/webp"
+                        multiple
                     >
                 </div>
-
             </field>
             
             <button type="submit" class="save-letter-button">Save Letter</button>

@@ -1,3 +1,5 @@
+import json
+
 from datetime import date, datetime
 
 from flask import Blueprint, abort, redirect, render_template, request, session, url_for
@@ -38,6 +40,22 @@ def _letter_form_data():
 
     return form_data, None
 
+def get_letter_images(image_data):
+    if not image_data:
+        return []
+
+    try:
+        images = json.loads(image_data)
+
+        if isinstance(images, list):
+            return images
+
+    except (json.JSONDecodeError, TypeError):
+        pass
+
+    # Support older letters containing only one filename
+    return [image_data]
+
 @letters_bp.route('/write-letter', methods=['GET', 'POST'])
 def write_letter():
     today = date.today().isoformat()
@@ -52,13 +70,19 @@ def write_letter():
                 error=error,
                 today=today
             ), 400
+        # Handle multiple optional image uploads
+        images = request.files.getlist('image-content')
+        image_filenames = []
 
-        # Handle optional image upload
-        image = request.files.get('image-content')
-        image_filename = None
+        allowed_extensions = {'png', 'jpg', 'jpeg', 'webp'}
 
-        if image and image.filename:
-            allowed_extensions = {'png', 'jpg', 'jpeg', 'webp'}
+        upload_folder = Path(current_app.root_path) / 'static' / 'uploads'
+        upload_folder.mkdir(parents=True, exist_ok=True)
+
+        # Validate all images before saving any
+        for image in images:
+            if not image or not image.filename:
+                continue
 
             original_filename = secure_filename(image.filename)
 
@@ -70,19 +94,25 @@ def write_letter():
                 return render_template(
                     'pages/write_letter.html',
                     form_data=form_data,
-                    error='Please upload a PNG, JPG, JPEG, or WEBP image.',
+                    error='Please upload only PNG, JPG, JPEG, or WEBP images.',
                     today=today
                 ), 400
 
+        # Save the images
+        for image in images:
+            if not image or not image.filename:
+                continue
+
+            original_filename = secure_filename(image.filename)
             extension = original_filename.rsplit('.', 1)[1].lower()
+
             image_filename = f'{uuid4().hex}.{extension}'
 
-            upload_folder = Path(current_app.root_path) / 'static' / 'uploads'
-            upload_folder.mkdir(parents=True, exist_ok=True)
-
             image.save(upload_folder / image_filename)
+            image_filenames.append(image_filename)
 
-        form_data['image'] = image_filename
+        # Store filenames as JSON
+        form_data['image'] = json.dumps(image_filenames) if image_filenames else None
         
         db = get_db()
         queue = LetterQueue(db)
@@ -178,6 +208,8 @@ def view_letter(letter_id):
     if letter is None:
         abort(404)
 
+    images = get_letter_images(letter['image'])
+
     # Prevent opening letters before their delivery date
     if letter['receive_date'] > date.today().isoformat():
         abort(403)
@@ -212,6 +244,7 @@ def view_letter(letter_id):
         recipient_name=(profile['display_name'] if profile else 'Me'),
         recipient_email=session.get('user_email') or '',
         revealed=False,
+        images=images,
         status='opened',
     )
 
@@ -227,6 +260,9 @@ def view_capsule(letter_id):
 
     if letter is None:
         abort(404)
+
+    images = get_letter_images(letter['image'])
+
     if letter['receive_date'] > date.today().isoformat():
         abort(403)
     if letter['opened_at'] is None:
@@ -256,5 +292,6 @@ def view_capsule(letter_id):
         recipient_name=(profile['display_name'] if profile else 'Me'),
         recipient_email=session.get('user_email') or '',
         revealed=True,
+        images=images,
         status='opened',
     )

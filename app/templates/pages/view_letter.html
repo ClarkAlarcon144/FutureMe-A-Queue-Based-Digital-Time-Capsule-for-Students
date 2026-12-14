@@ -91,14 +91,17 @@
                 <p class="detail-word-count">{{ word_count }} words · Written {{ created_date }}</p>
             </div>
 
-            {% if letter.image %}
+            {% if images %}
             <div class="attached-image-panel">
+                {% for image in images %}
                 <img
-                    src="{{ url_for('static', filename='uploads/' ~ letter.image) }}"
-                    alt="Image attached to {{ letter.title }}"
+                    src="{{ url_for('static', filename='uploads/' ~ image) }}"
+                    alt="Image {{ loop.index }} attached to {{ letter.title }}"
                 >
+                {% endfor %}
             </div>
             {% endif %}
+            
         </article>
 
         <a class="view-capsule-button" href="{{ url_for('letters.view_capsule', letter_id=letter.id, source=request.args.get('source')) }}">
