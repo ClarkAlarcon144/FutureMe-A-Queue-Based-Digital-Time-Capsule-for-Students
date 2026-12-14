@@ -66,8 +66,10 @@
                         accept="image/png, image/jpeg, image/webp"
                         multiple
                     >
+                    <div id="image-preview" class="image-preview"></div>
                 </div>
             </field>
+            
             
             <button type="submit" class="save-letter-button">Save Letter</button>
 
@@ -78,3 +80,6 @@
 
 {% endblock %}
 
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/write-letter.js') }}"></script>
+{% endblock %}
