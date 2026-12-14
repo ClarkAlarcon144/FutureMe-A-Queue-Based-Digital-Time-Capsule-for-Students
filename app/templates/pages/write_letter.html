@@ -55,26 +55,36 @@
                 <label for="letter-content">Your Letter</label>
                 <textarea class="input-field letter-content-field" name="letter-content" id="letter-content" required placeholder="Dear future...">{{ form_data.get('content', '') }}</textarea>
             </field>
-            
+
             <field class="input-field" id="image-field-container">
-                <label for="image-content">Attach an image (optional)</label>
+                <label for="image-content">Attach images (optional)</label>
                 <div id="image-field">
                     <input
                         type="file"
                         name="image-content"
                         id="image-content"
                         accept="image/png, image/jpeg, image/webp"
+                        multiple
                     >
+                    <div id="image-preview" class="image-preview"></div>
                 </div>
-
             </field>
+            
             
             <button type="submit" class="save-letter-button">Save Letter</button>
 
         </form>
+
+        <div id="image-lightbox" class="image-lightbox">
+            <button type="button" id="close-lightbox" aria-label="Close">&times;</button>
+            <img id="lightbox-image" src="" alt="Expanded image">
+        </div>
           
     </div>
 </section>
 
 {% endblock %}
 
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/write-letter.js') }}"></script>
+{% endblock %}
