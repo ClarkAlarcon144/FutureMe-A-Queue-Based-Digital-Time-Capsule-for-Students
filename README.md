@@ -6,6 +6,60 @@ A queue-based digital time capsule for students.
 - Python 3.10 or later
 - Git
 
+## STEPS FOR USING THE APPLICATION
+
+**1. Create an Account**
+
+Open the FutureMe website and register by providing the required account information. Once registered, log in using your credentials.
+
+**2. Log In to Your Account**
+
+Enter your registered email and password to access your account.
+
+**3. Navigate the Home Page**
+
+After logging in, you will be directed to the Home Page. Here, you can view your dashboard and access the website's main features.
+
+**4. Create a Time Capsule**
+
+Navigate to the *Write a Letter* page. Enter the title and message you want to send to your future self.
+
+**5. Set the Opening Date**
+
+Choose the date when you want your time capsule to become available. Your letter will remain locked until its scheduled opening date.
+
+**6. Attach Images (Optional)**
+
+You may attach images to your letter as additional memories. You can preview the selected images before saving your capsule.
+
+**7. Save Your Time Capsule**
+
+Review the details of your letter, then click the **Save** button to store your time capsule.
+
+**8. View Your Letters**
+
+Navigate to *My Letters* to see the time capsules you have created. You can check their details and opening dates.
+
+**9. Open Your Time Capsule**
+
+Once the scheduled opening date arrives, you can access your time capsule and read the message you wrote to your future self. Any attached images will also be available for viewing.
+
+**10. Manage Your Memories**
+
+You can revisit your opened time capsules through the Memories section on the Home Page.
+
+**11. Update Your Profile**
+
+Navigate to the Profile page to view or update your account information.
+
+**12. Toggle Dark Mode (Optional)**
+
+Use the dark mode toggle to switch between light and dark themes according to your preference.
+
+**13. Log Out**
+
+When you are finished using the application, click the **Log Out** option to securely end your session.
+
 
 ## STEPS FOR CODING ANYTHING (READ THIS FIRST BEFORE DOING ANYTHING GUYS)
 
