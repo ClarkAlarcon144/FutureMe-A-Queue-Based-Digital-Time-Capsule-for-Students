@@ -27,15 +27,6 @@
         <article class="revealed-letter revealed-letter-page" id="revealed-letter">
             <div class="revealed-letter-details">
                 <div>
-                    <span>Sent by:</span>
-                    <strong>{{ sender_name }}</strong>
-                </div>
-                <div>
-                    <span>Received by:</span>
-                    <strong>{{ recipient_name }}</strong>
-                    {% if recipient_email %}<small>{{ recipient_email }}</small>{% endif %}
-                </div>
-                <div>
                     <span>Unlocks on:</span>
                     <strong>{{ receive_label }}</strong>
                 </div>
@@ -76,8 +67,7 @@
         {% else %}
         <p class="letter-greeting">Hello,</p>
         <p class="letter-announcement">
-            The time capsule from <strong>{{ sender_name }}</strong> is now unlocked and<br>
-            ready to view!
+            The time capsule is now unlocked and ready to view!
         </p>
 
         <article class="capsule-details">
@@ -85,15 +75,6 @@
 
             <div class="capsule-details-copy">
                 <dl>
-                    <div>
-                        <dt>Sent by:</dt>
-                        <dd>{{ sender_name }}</dd>
-                    </div>
-                    <div>
-                        <dt>Received by:</dt>
-                        <dd>{{ recipient_name }}</dd>
-                        {% if recipient_email %}<dd class="recipient-email">{{ recipient_email }}</dd>{% endif %}
-                    </div>
                     <div>
                         <dt>Unlocks on:</dt>
                         <dd>{{ receive_label }}</dd>
