@@ -522,7 +522,8 @@
     width: 42%;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: minmax(0, 1fr);
+    grid-auto-rows: 140px;
+    align-content: start;
     gap: 8px;
     overflow-y: auto;
     padding: 8px;
@@ -539,6 +540,17 @@
     min-height: 0;
     object-fit: cover;
     border-radius: 8px;
+}
+
+/* Only one picture: use the whole box, and show the entire picture (no cropping). */
+.attached-image-panel:has(> img:only-child) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+}
+
+.attached-image-panel > img:only-child {
+    height: 100%;
+    object-fit: contain;
 }
 
 .capsule-window-art {
@@ -625,7 +637,7 @@
     display: grid;
     width: min(290px, 100%);
     min-height: 44px;
-    margin: 0 auto;
+    margin: 18px auto 0;
     border: 3px solid rgba(255, 255, 255, 0.45);
     cursor: pointer;
     place-items: center;
@@ -712,16 +724,50 @@
 .opened-letter-delete {
     display: flex;
     justify-content: center;
-    margin: 8px 0 0;
+    margin: 14px 0 0;
 }
 
 .opened-letter-delete button {
-    border: 0;
-    background: transparent;
-    color: #9d5b6e;
-    font: inherit;
-    font-size: 0.75rem;
+    display: grid;
+    width: min(290px, 100%);
+    min-height: 44px;
+    place-items: center;
+    border: 3px solid #b0687f;
+    border-radius: 999px;
+    background: rgba(255, 248, 250, 0.88);
+    color: #9a3f5d;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.opened-letter-delete button:hover,
+.opened-letter-delete button:focus-visible {
+    border-color: #af4747;
+    background: #af4747;
+    color: #fff;
+}
+
+.opened-letter-delete button:focus-visible {
+    outline: 3px solid rgba(175, 71, 71, 0.4);
+    outline-offset: 3px;
+}
+
+[data-theme="dark"] .opened-letter-delete button {
+    border-color: #c98fa7;
+    background: rgba(88, 41, 71, 0.88);
+    color: #ffeab4;
+}
+
+[data-theme="dark"] .opened-letter-delete button:hover,
+[data-theme="dark"] .opened-letter-delete button:focus-visible {
+    border-color: #af4747;
+    background: #af4747;
+    color: #fff;
 }
 
 [data-theme="dark"] .capsule-unlocked {
@@ -781,6 +827,10 @@
 
     .attached-image-panel img {
         height: 140px;
+    }
+
+    .attached-image-panel:has(> img:only-child) {
+        grid-auto-rows: 260px;
     }
 
     .capsule-window-art {
