@@ -3,8 +3,15 @@
         <img src="{{ url_for('static', filename='images/Ellipse 1.png') }}" alt="">
     </div>
 
-    <div class="picture">
-        <img src="{{ url_for('static', filename='images/Ellipse 2.png') }}" alt="">
+    <div class="picture profile-picture">
+        <a href="{{ url_for('profile.profile') }}" aria-label="Profile picture">
+            {% if session.get('profile_image') %}
+            <img src="{{ url_for('profile.profile_photo', filename=session.get('profile_image')) }}"
+                 alt="Profile picture">
+            {% else %}
+            <img src="{{ url_for('static', filename='images/Ellipse 2.png') }}" alt="">
+            {% endif %}
+        </a>
     </div>
 
     <div class="picture">
@@ -27,14 +34,6 @@
             <button class="logout-button" type="submit">Log Out</button>
         </form>
     </div>
-
-    <a class="profile-avatar" href="{{ url_for('profile.profile') }}"
-       aria-label="Profile picture">
-        {% if session.get('profile_image') %}
-        <img src="{{ url_for('profile.profile_photo', filename=session.get('profile_image')) }}"
-             alt="Profile picture">
-        {% endif %}
-    </a>
 
     <button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
         <img id="theme-icon" src="{{ url_for('static', filename='images/sun.png') }}" alt="">

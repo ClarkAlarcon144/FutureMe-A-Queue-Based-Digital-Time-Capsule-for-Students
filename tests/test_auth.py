@@ -30,6 +30,7 @@ class AuthenticationTestCase(unittest.TestCase):
         login_page = self.client.get("/login")
         self.assertEqual(login_page.status_code, 200)
         self.assertNotIn(b'class="navbar"', login_page.data)
+        self.assertIn(b'id="show-password" type="checkbox"', login_page.data)
         self.assertEqual(self.client.get("/signup").status_code, 200)
 
     def test_signup_login_and_logout(self):
@@ -66,7 +67,8 @@ class AuthenticationTestCase(unittest.TestCase):
             "confirm_password": "password123",
         })
         home = self.client.get("/")
-        self.assertIn(b'class="profile-avatar"', home.data)
+        self.assertIn(b'class="picture profile-picture"', home.data)
+        self.assertIn(b'images/Ellipse%202.png', home.data)
         self.assertNotIn(b'alt="Profile picture">', home.data)
 
         response = self.client.post(
@@ -83,6 +85,8 @@ class AuthenticationTestCase(unittest.TestCase):
 
         home = self.client.get("/")
         self.assertIn(b'alt="Profile picture">', home.data)
+        self.assertIn(b'class="picture profile-picture"', home.data)
+        self.assertNotIn(b'class="profile-avatar"', home.data)
         with self.app.app_context():
             from app.routes.auth import get_db
 
@@ -92,6 +96,10 @@ class AuthenticationTestCase(unittest.TestCase):
             ).fetchone()
             previous_image = account["profile_image"]
             self.assertTrue(previous_image.endswith(".png"))
+        self.assertIn(
+            f'src="/profile/photo/{previous_image}"'.encode(),
+            home.data,
+        )
 
         updated = self.client.post(
             "/profile",

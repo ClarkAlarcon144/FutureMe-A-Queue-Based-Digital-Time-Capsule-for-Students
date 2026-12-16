@@ -1,11 +1,14 @@
 .auth-page {
-    min-height: calc(100vh - 13vh - 80px);
+    min-height: 100vh;
     display: grid;
     place-items: center;
     padding: 48px 20px;
-    background:
-        radial-gradient(circle at 15% 20%, rgba(255, 206, 216, 0.75), transparent 28rem),
-        var(--background);
+    background-image:
+        radial-gradient(circle at 15% 20%, rgba(255, 206, 216, 0.45), transparent 28rem),
+        var(--bgimage);
+    background-position: center, center;
+    background-size: auto, cover;
+    background-repeat: no-repeat;
 }
 
 .auth-card {
