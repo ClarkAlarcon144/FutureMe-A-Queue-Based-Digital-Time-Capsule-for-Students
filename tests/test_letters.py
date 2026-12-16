@@ -165,6 +165,20 @@ class LetterHistoryTestCase(unittest.TestCase):
         self.assertIn(b'Visible only once', memory_view.data)
         self.assertIn(b'Back to Memories', memory_view.data)
 
+    def test_opened_letters_without_active_letters_hide_section_divider(self):
+        self.save_letter(
+            'Already opened',
+            (date.today() - timedelta(days=1)).isoformat(),
+            'An opened memory',
+        )
+        self.client.get('/my-letters/1')
+
+        history = self.client.get('/my-letters')
+        self.assertIn(
+            b'class="letter-group opened-letter-group opened-letter-group-no-active"',
+            history.data,
+        )
+
     def test_search_and_delivery_status_filters(self):
         self.save_letter(
             'Exam results',
