@@ -1,33 +1,21 @@
 <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-logo">
+        <img src="{{ url_for('static', filename='images/Suleyap.png') }}" alt="Suleyap">
+    </div>
+
     <div class="picture">
         <img src="{{ url_for('static', filename='images/Ellipse 1.png') }}" alt="">
     </div>
 
-    <div class="picture profile-picture">
-        <a href="{{ url_for('profile.profile') }}" aria-label="Profile">
-            {% if navbar_avatar_url %}
-            <img src="{{ navbar_avatar_url }}" alt="Profile picture">
-            {% else %}
-            <img src="{{ url_for('static', filename='images/Ellipse 2.png') }}" alt="">
-            {% endif %}
-        </a>
-    </div>
-
-    <div class="picture">
-        <img src="{{ url_for('static', filename='images/Suleyap.png') }}" alt="FutureMe">
-    </div>
-
-    <div id="house" class="picture">
-        <a href="{{ url_for('home.home') }}">
-            <img src="{{ url_for('static', filename='images/house.png') }}" alt="Home">
-        </a>
-    </div>
-
     <div class="nav-links">
-        <a href="/">Home</a>
+        <a class="nav-icon-link" href="{{ url_for('home.home') }}" aria-label="Home" title="Home">
+            <img src="{{ url_for('static', filename='images/house.png') }}" alt="">
+        </a>
         <a href="/write-letter" >Write a Letter</a>
         <a href="/my-letters">My Letters</a>
-        <a href="/profile">Profile</a>
+        <a class="nav-icon-link" href="{{ url_for('profile.profile') }}" aria-label="Profile" title="Profile">
+            <img src="{{ url_for('static', filename='images/Ellipse 2.png') }}" alt="">
+        </a>
         <form class="logout-form" method="post" action="{{ url_for('auth.logout') }}"
               onsubmit="return confirm('Are you sure you want to log out?')">
             <button class="logout-button" type="submit">Log Out</button>

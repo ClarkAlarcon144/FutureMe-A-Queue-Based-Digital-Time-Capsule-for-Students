@@ -261,7 +261,7 @@ def view_letter(letter_id):
         created_date=created_date,
         receive_label=receive_label,
         word_count=word_count,
-        revealed=request.args.get('source') == 'memories',
+        revealed=False,
         images=images,
         status='opened',
     )

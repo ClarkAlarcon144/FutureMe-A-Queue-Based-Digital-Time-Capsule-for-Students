@@ -146,8 +146,16 @@ class LetterHistoryTestCase(unittest.TestCase):
 
         memory_view = self.client.get('/my-letters/1?source=memories')
         self.assertEqual(memory_view.status_code, 200)
-        self.assertIn(b'Visible only once', memory_view.data)
-        self.assertIn(b'Back to Memories', memory_view.data)
+        self.assertIn(b'Capsule details', memory_view.data)
+        self.assertNotIn(b'Visible only once', memory_view.data)
+        self.assertIn(b'/my-letters/1/capsule?source=memories', memory_view.data)
+
+        memory_capsule_view = self.client.get(
+            '/my-letters/1/capsule?source=memories'
+        )
+        self.assertEqual(memory_capsule_view.status_code, 200)
+        self.assertIn(b'Visible only once', memory_capsule_view.data)
+        self.assertIn(b'Back to Memories', memory_capsule_view.data)
 
     def test_search_and_delivery_status_filters(self):
         self.save_letter(
