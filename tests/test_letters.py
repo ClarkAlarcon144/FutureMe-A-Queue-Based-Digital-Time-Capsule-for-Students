@@ -83,6 +83,22 @@ class LetterHistoryTestCase(unittest.TestCase):
         self.assertIn(b'Opened memory', search_results.data)
         self.assertNotIn(b'Ready reminder', search_results.data)
 
+    def test_empty_collection_hides_letters_container_but_filtered_no_matches_remain_visible(self):
+        empty_history = self.client.get('/my-letters')
+        self.assertNotIn(b'class="letters-layout"', empty_history.data)
+        self.assertNotIn(b'class="letters-empty"', empty_history.data)
+        self.assertNotIn(b'class="opened-letter-group"', empty_history.data)
+
+        self.save_letter(
+            'Upcoming note',
+            (date.today() + timedelta(days=1)).isoformat(),
+            'A note for later',
+        )
+        no_matches = self.client.get('/my-letters?status=opened')
+        self.assertIn(b'class="letters-layout"', no_matches.data)
+        self.assertIn(b'class="letters-empty"', no_matches.data)
+        self.assertIn(b'No letters match these filters', no_matches.data)
+
     def test_saving_a_letter_adds_history_and_detail_view(self):
         response = self.save_letter(
             'Graduation day',

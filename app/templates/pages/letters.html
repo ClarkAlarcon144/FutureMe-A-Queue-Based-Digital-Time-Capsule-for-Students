@@ -79,6 +79,7 @@
         <button type="submit">Search</button>
     </form>
 
+    {% if has_letters %}
     <div class="letters-layout">
         <div class="letters-main">
             {% if active_letters or opened_letters %}
@@ -136,6 +137,7 @@
         </div>
 
     </div>
+    {% endif %}
 
     <div class="letters-footer-action">
         <a href="{{ url_for('letters.write_letter') }}">Create another capsule</a>
