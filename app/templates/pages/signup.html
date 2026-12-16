@@ -38,10 +38,28 @@
                 <label for="confirm_password">Confirm Password</label>
                 <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat your password" required>
             </div>
+            <label class="password-visibility" for="show-passwords">
+                <input id="show-passwords" type="checkbox">
+                Show passwords
+            </label>
             <button class="auth-button" type="submit">Create Account</button>
         </form>
 
         <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const showPasswords = document.getElementById("show-passwords");
+    const passwordInputs = document.querySelectorAll(
+        'input[autocomplete="new-password"]'
+    );
+    showPasswords.addEventListener("change", () => {
+        passwordInputs.forEach((input) => {
+            input.type = showPasswords.checked ? "text" : "password";
+        });
+    });
+</script>
 {% endblock %}

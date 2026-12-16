@@ -28,7 +28,10 @@
         <a href="/write-letter" >Write a Letter</a>
         <a href="/my-letters">My Letters</a>
         <a href="/profile">Profile</a>
-        <a class="redtext" href="{{ url_for('auth.logout') }}">Log Out</a>
+        <form class="logout-form" method="post" action="{{ url_for('auth.logout') }}"
+              onsubmit="return confirm('Are you sure you want to log out?')">
+            <button class="logout-button" type="submit">Log Out</button>
+        </form>
     </div>
 
     <button id="theme-toggle">
