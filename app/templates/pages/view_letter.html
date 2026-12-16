@@ -33,24 +33,26 @@
             </div>
 
             <h2 id="letter-title">{{ letter.title }}</h2>
-            <div class="letter-detail-content">
-                <span class="letter-content-label">Dear Future Me,</span>
-                {{ letter.content }}
-            </div>
-
-            {% if images %}
-            <div class="revealed-image-gallery">
-                {% for image in images %}
-                <div class="revealed-image-item">
-                    <img
-                        src="{{ url_for('static', filename='uploads/' ~ image) }}"
-                        alt="Image {{ loop.index }} attached to {{ letter.title }}"
-                        onclick="openImage(this.src)"
-                    >
+            <div class="revealed-letter-layout{% if not images %} revealed-letter-layout-no-images{% endif %}">
+                <div class="letter-detail-content">
+                    <span class="letter-content-label">Dear Future Me,</span>
+                    {{ letter.content }}
                 </div>
-                {% endfor %}
+
+                {% if images %}
+                <div class="revealed-image-gallery">
+                    {% for image in images %}
+                    <div class="revealed-image-item">
+                        <img
+                            src="{{ url_for('static', filename='uploads/' ~ image) }}"
+                            alt="Image {{ loop.index }} attached to {{ letter.title }}"
+                            onclick="openImage(this.src)"
+                        >
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
             </div>
-            {% endif %}
 
             {% if request.args.get('source') == 'memories' %}
             <a class="back-capsule-button" href="{{ url_for('home.home') }}">Back to Memories</a>
