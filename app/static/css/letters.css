@@ -327,6 +327,8 @@
     width: 34px;
     height: 34px;
     object-fit: contain;
+    filter: hue-rotate(var(--hue)) brightness(var(--brightness)) saturate(var(--saturation));
+
 }
 
 .letter-view-info {
@@ -743,27 +745,13 @@
     margin-inline: auto;
     display: grid;
     place-items: center;
+    font-size: 25px;
 }
 
 .opened-letter-body {
     max-width: 980px;
     margin-inline: auto;
     padding: 18px 20px 0;
-}
-.letter-greeting {
-    margin: 0 0 18px;
-    color: #a85b76;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.08rem;
-}
-
-.letter-announcement {
-    max-width: 760px;
-    margin: 0 0 24px;
-    color: #a85b76;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.02rem;
-    line-height: 1.45;
 }
 
 .capsule-details {
@@ -836,8 +824,8 @@
 
 .detail-word-count {
     margin-top: 10px;
-    color: #9d6c79;
-    font-size: 0.72rem;
+    color: var(--text3);
+    font-size: 1rem;
 }
 
 .attached-image-panel {
@@ -1108,7 +1096,6 @@
 }
 
 [data-theme="dark"] .capsule-unlocked {
-    background: #916a7a;
     color: #ffeab4;
 }
 
@@ -1121,19 +1108,6 @@
 [data-theme="dark"] .capsule-details-copy dd,
 [data-theme="dark"] .letter-detail-content {
     color: #ffeab4;
-}
-
-/* These use a muted pink in light mode that disappears on the dark background. */
-[data-theme="dark"] .letter-greeting,
-[data-theme="dark"] .letter-announcement,
-[data-theme="dark"] .revealed-letter h2 {
-    color: #ffeab4;
-}
-
-/* Small text on the mauve card: a slightly lighter cream keeps it easy to read. */
-[data-theme="dark"] .detail-word-count,
-[data-theme="dark"] .letter-content-label {
-    color: #fff5d9;
 }
 
 @media (max-width: 700px) {
@@ -1149,10 +1123,6 @@
 
     .opened-letter-body {
         padding-inline: 0;
-    }
-
-    .letter-announcement br {
-        display: none;
     }
 
     .capsule-details {
