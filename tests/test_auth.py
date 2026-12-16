@@ -26,6 +26,7 @@ class AuthenticationTestCase(unittest.TestCase):
         login_page = self.client.get("/login")
         self.assertEqual(login_page.status_code, 200)
         self.assertNotIn(b'class="navbar"', login_page.data)
+        self.assertIn(b'id="show-password" type="checkbox"', login_page.data)
         self.assertEqual(self.client.get("/signup").status_code, 200)
 
     def test_signup_login_and_logout(self):
