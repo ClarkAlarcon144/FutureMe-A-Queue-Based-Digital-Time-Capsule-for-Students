@@ -120,10 +120,10 @@
 }
 
 .nav-links a.nav-icon-link {
-    flex: 0 0 44px;
-    width: 44px;
-    height: 44px;
-    padding: 8px;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    padding: 6px;
 }
 
 .nav-icon-link img {
