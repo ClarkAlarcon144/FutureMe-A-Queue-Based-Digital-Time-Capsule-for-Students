@@ -9,53 +9,42 @@
 
 {% block content %}
 {% macro render_letter_card(letter) %}
-<article class="letter-card letter-card-{{ letter.status }}" data-letter-status="{{ letter.status }}">
-    <div class="word-badge">A {{ letter.word_count }}-word letter</div>
-
-    <div class="letter-card-content">
-        <h2>For me</h2>
-
-        {% if letter.status == 'upcoming' %}
-        <div class="letter-meta">
-            <span class="calendar-icon" aria-hidden="true">
-                <span>13</span>
-            </span>
-            <div>
-                <p class="countdown" data-delivery="{{ letter.receive_date }}">00h 00m 00s</p>
-                <p class="delivery-date">Opens {{ letter.receive_label }}</p>
-            </div>
-        </div>
-        <span class="letter-status-label">Upcoming</span>
-
-        {% elif letter.status == 'ready' %}
-        <div class="letter-meta ready-meta">
-            <span class="calendar-icon" aria-hidden="true"><span>♪</span></span>
-            <div>
-                <p class="countdown ready-time">00h 00m 00s</p>
-                <p class="delivery-date">Opens {{ letter.receive_label }}</p>
-            </div>
-        </div>
-        <a class="ready-link" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}">
-            <span class="play-button" aria-hidden="true">▶</span>
-            <span>ready to view!</span>
-        </a>
-
+<article class="letter-card letter-card-{{ letter.status }}" data-letter-status="{{ letter.status }}" data-created="{{ letter.created_at }}" data-delivery="{{ letter.receive_date }}">
+    <section class="letter-card-main">
+        {% if letter.status == 'ready' %}
+        <div class="letter-status-banner ready-banner">• Opens within 24 hrs</div>
+        {% elif letter.status == 'opened' %}
+        <div class="letter-status-banner unlocked-banner">• Your capsule is unlocked!</div>
         {% else %}
-        <div class="letter-meta">
-            <span class="calendar-icon opened-icon" aria-hidden="true"><span>✓</span></span>
-            <div>
-                <p class="countdown">Opened</p>
-                <p class="delivery-date">{{ letter.receive_label }}</p>
-            </div>
-        </div>
-        <a class="letter-view-link" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}">View letter →</a>
+        <div class="letter-status-banner upcoming-banner">• Waiting to mature</div>
         {% endif %}
-    </div>
+
+        <div class="letter-card-details">
+            <div class="letter-detail-row">
+                <span class="detail-clock" aria-hidden="true"></span>
+                <span><strong>Time remaining:</strong> <span class="countdown" data-delivery="{{ letter.receive_date }}">0y 0m 0d 0h 0m 0s</span></span>
+            </div>
+            <div class="letter-detail-row">
+                <span class="detail-calendar" aria-hidden="true">₹</span>
+                <span><strong>Letter’s maturity:</strong> <span class="maturity">Calculating...</span></span>
+            </div>
+            <img class="detail-envelope"
+                 src="{{ url_for('static', filename='images/email 1 (Small).png') }}"
+                 alt=""
+                 aria-hidden="true">
+        </div>
+    </section>
+
+    <a class="letter-view-info" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}"><span class="visually-hidden">View letter</span><span>View Info</span></a>
 
     <form class="letter-delete" method="post"
         action="{{ url_for('letters.delete_letter', letter_id=letter.id) }}"
         onsubmit="return confirm('Delete this letter permanently?');">
-        <button type="submit" aria-label="Delete {{ letter.title }}" title="Delete letter">×</button>
+        <button type="submit" aria-label="Delete {{ letter.title }}" title="Delete letter">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>
+            </svg>
+        </button>
     </form>
 </article>
 {% endmacro %}
@@ -64,7 +53,7 @@
     <header class="letters-titlebar">
         <div>
             <h1 id="letters-heading">My Letters</h1>
-            <p>For a Future Self</p>
+            <p>Written with sincerity</p>
         </div>
         <span class="title-heart" aria-hidden="true">♡</span>
     </header>
@@ -155,23 +144,34 @@
 
 {% block scripts %}
 <script>
-document.querySelectorAll('.countdown[data-delivery]').forEach(function (element) {
-    const delivery = new Date(element.dataset.delivery);
+function formatDuration(milliseconds) {
+    const safeRemaining = Math.max(0, milliseconds);
+    const totalSeconds = Math.floor(safeRemaining / 1000);
+    const years = Math.floor(totalSeconds / (365 * 24 * 60 * 60));
+    const months = Math.floor((totalSeconds % (365 * 24 * 60 * 60)) / (30 * 24 * 60 * 60));
+    const days = Math.floor((totalSeconds % (30 * 24 * 60 * 60)) / (24 * 60 * 60));
+    const hours = Math.floor((totalSeconds % (24 * 60 * 60)) / (60 * 60));
+    const minutes = Math.floor((totalSeconds % (60 * 60)) / 60);
+    const seconds = totalSeconds % 60;
+    return years + 'y ' + months + 'm ' + days + 'd ' + hours + 'h ' + minutes + 'm ' + seconds + 's';
+}
+
+document.querySelectorAll('.letter-card').forEach(function (card) {
+    const countdown = card.querySelector('.countdown');
+    const maturity = card.querySelector('.maturity');
+    const delivery = new Date(card.dataset.delivery);
+    const created = new Date(card.dataset.created);
+
     function update() {
         const remaining = delivery - new Date();
         if (remaining <= 0) {
-            element.textContent = '00h 00m 00s';
+            countdown.textContent = '0y 0m 0d 0h 0m 0s';
             return;
         }
-        const totalSeconds = Math.floor(remaining / 1000);
-        const hours = Math.floor(totalSeconds / 3600);
-        const minutes = Math.floor((totalSeconds % 3600) / 60);
-        const seconds = totalSeconds % 60;
-        element.textContent =
-            String(hours).padStart(2, '0') + 'h ' +
-            String(minutes).padStart(2, '0') + 'm ' +
-            String(seconds).padStart(2, '0') + 's';
+        countdown.textContent = formatDuration(remaining);
     }
+
+    maturity.textContent = formatDuration(delivery - created);
     update();
     window.setInterval(update, 1000);
 });

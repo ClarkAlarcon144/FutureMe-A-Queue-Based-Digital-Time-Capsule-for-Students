@@ -31,14 +31,25 @@ def _letter_form_data():
         return form_data, 'Enter a title (up to 120 characters), delivery date and time, and letter.'
 
     try:
-        parsed_datetime = datetime.strptime(
-            form_data['receive_date'], '%Y-%m-%dT%H:%M'
-        )
+        if 'T' in form_data['receive_date']:
+            parsed_datetime = datetime.strptime(
+                form_data['receive_date'], '%Y-%m-%dT%H:%M'
+            )
+        else:
+            parsed_date = datetime.strptime(
+                form_data['receive_date'], '%Y-%m-%d'
+            ).date()
+            if parsed_date == datetime.now().date():
+                parsed_datetime = datetime.now().replace(second=0, microsecond=0)
+            else:
+                parsed_datetime = datetime.combine(parsed_date, datetime.min.time())
     except ValueError:
         return form_data, 'Please enter a valid delivery date and time.'
 
-    if parsed_datetime < datetime.now().replace(second=0, microsecond=0):
+    if 'T' in form_data['receive_date'] and parsed_datetime < datetime.now().replace(second=0, microsecond=0):
         return form_data, 'You cannot choose a date or time in the past.'
+
+    form_data['receive_date'] = parsed_datetime.isoformat(timespec='minutes')
 
     return form_data, None
 
@@ -168,7 +179,7 @@ def letters():
     elif status == 'opened':
         conditions.append('opened_at IS NOT NULL')
 
-    query = 'SELECT id, title, receive_date, content, opened_at FROM letters'
+    query = 'SELECT id, title, receive_date, content, created_at, opened_at FROM letters'
     if conditions:
         query += ' WHERE ' + ' AND '.join(conditions)
     query += ' ORDER BY receive_date ASC, created_at ASC'
@@ -250,7 +261,7 @@ def view_letter(letter_id):
         created_date=created_date,
         receive_label=receive_label,
         word_count=word_count,
-        revealed=False,
+        revealed=request.args.get('source') == 'memories',
         images=images,
         status='opened',
     )
