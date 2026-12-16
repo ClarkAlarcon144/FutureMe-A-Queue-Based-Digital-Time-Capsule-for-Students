@@ -3,8 +3,14 @@
         <img src="{{ url_for('static', filename='images/Ellipse 1.png') }}" alt="">
     </div>
 
-    <div class="picture">
-        <img src="{{ url_for('static', filename='images/Ellipse 2.png') }}" alt="">
+    <div class="picture profile-picture">
+        <a href="{{ url_for('profile.profile') }}" aria-label="Profile">
+            {% if navbar_avatar_url %}
+            <img src="{{ navbar_avatar_url }}" alt="Profile picture">
+            {% else %}
+            <img src="{{ url_for('static', filename='images/Ellipse 2.png') }}" alt="">
+            {% endif %}
+        </a>
     </div>
 
     <div class="picture">

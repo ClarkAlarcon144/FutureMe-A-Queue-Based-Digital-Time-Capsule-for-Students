@@ -69,6 +69,11 @@
     object-fit: contain;
 }
 
+.profile-picture img {
+    border-radius: 50%;
+    object-fit: cover;
+}
+
 .nav-links {
     display: flex;
     align-items: center;
