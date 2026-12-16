@@ -183,7 +183,9 @@ def letters():
     if conditions:
         query += ' WHERE ' + ' AND '.join(conditions)
     query += ' ORDER BY receive_date ASC, created_at ASC'
-    letters = get_db().execute(query, parameters).fetchall()
+    db = get_db()
+    has_letters = db.execute('SELECT 1 FROM letters LIMIT 1').fetchone() is not None
+    letters = db.execute(query, parameters).fetchall()
     now = datetime.now().isoformat(timespec='minutes')
     letter_items = [
         {
@@ -211,6 +213,7 @@ def letters():
         'pages/letters.html',
         active_letters=active_letters,
         opened_letters=opened_letters,
+        has_letters=has_letters,
         search=search,
         status=status,
         saved=request.args.get('saved') == '1',
