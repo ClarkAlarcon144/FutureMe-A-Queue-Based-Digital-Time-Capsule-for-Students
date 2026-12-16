@@ -41,12 +41,12 @@
             <field>
                 <label for="date">When do you want to receive this?</label>
                 <input
-                    type="date"
+                    type="datetime-local"
                     class="input-field"
                     name="date"
                     id="date"
                     required
-                    min="{{ today }}"
+                    min="{{ now }}"
                     value="{{ form_data.get('receive_date', '') }}"
                 >
             </field>

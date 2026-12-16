@@ -26,17 +26,19 @@ def _letter_form_data():
         'receive_date': receive_date,
         'content': request.form.get('letter-content', '').strip(),
     }
+
     if not all(form_data.values()) or len(form_data['title']) > 120:
-        return form_data, 'Enter a title (up to 120 characters), delivery date, and letter.'
+        return form_data, 'Enter a title (up to 120 characters), delivery date and time, and letter.'
 
     try:
-        parsed_date = date.fromisoformat(form_data['receive_date'])
+        parsed_datetime = datetime.strptime(
+            form_data['receive_date'], '%Y-%m-%dT%H:%M'
+        )
     except ValueError:
-        return form_data, 'Please enter a valid delivery date.'
-    if parsed_date.isoformat() != form_data['receive_date']:
-        return form_data, 'Please enter a valid delivery date.'
-    if parsed_date < date.today():
-        return form_data, 'You cannot choose a date in the past.'
+        return form_data, 'Please enter a valid delivery date and time.'
+
+    if parsed_datetime < datetime.now().replace(second=0, microsecond=0):
+        return form_data, 'You cannot choose a date or time in the past.'
 
     return form_data, None
 
@@ -58,7 +60,7 @@ def get_letter_images(image_data):
 
 @letters_bp.route('/write-letter', methods=['GET', 'POST'])
 def write_letter():
-    today = date.today().isoformat()
+    now = datetime.now().strftime('%Y-%m-%dT%H:%M')
 
     if request.method == 'POST':
         form_data, error = _letter_form_data()
@@ -68,7 +70,7 @@ def write_letter():
                 'pages/write_letter.html',
                 form_data=form_data,
                 error=error,
-                today=today
+                now=now
             ), 400
         # Handle multiple optional image uploads
         images = request.files.getlist('image-content')
@@ -95,7 +97,7 @@ def write_letter():
                     'pages/write_letter.html',
                     form_data=form_data,
                     error='Please upload only PNG, JPG, JPEG, or WEBP images.',
-                    today=today
+                    now=now
                 ), 400
 
         # Save the images
@@ -124,7 +126,7 @@ def write_letter():
     return render_template(
         'pages/write_letter.html',
         form_data={},
-        today=today
+        now=now
     )
 
 @letters_bp.route('/my-letters/<int:letter_id>/delete', methods=['POST'])
@@ -157,10 +159,12 @@ def letters():
         parameters.extend((search_pattern, search_pattern))
     if status == 'upcoming':
         conditions.append('receive_date > ? AND opened_at IS NULL')
-        parameters.append(date.today().isoformat())
+        parameters.append(datetime.now().isoformat(timespec='minutes'))
+
     elif status == 'ready':
         conditions.append('receive_date <= ? AND opened_at IS NULL')
-        parameters.append(date.today().isoformat())
+        parameters.append(datetime.now().isoformat(timespec='minutes'))
+
     elif status == 'opened':
         conditions.append('opened_at IS NOT NULL')
 
@@ -169,17 +173,17 @@ def letters():
         query += ' WHERE ' + ' AND '.join(conditions)
     query += ' ORDER BY receive_date ASC, created_at ASC'
     letters = get_db().execute(query, parameters).fetchall()
-    today = date.today().isoformat()
+    now = datetime.now().isoformat(timespec='minutes')
     letter_items = [
         {
             **dict(letter),
-            'receive_label': datetime.strptime(
-                letter['receive_date'], '%Y-%m-%d'
-            ).strftime('%B %d, %Y at 12 AM'),
+            'receive_label': datetime.fromisoformat(
+                letter['receive_date']
+            ).strftime('%B %d, %Y at %I:%M %p'),
             'word_count': len((letter['content'] or '').split()),
             'status': (
                 'opened' if letter['opened_at']
-                else 'ready' if letter['receive_date'] <= today
+                else 'ready' if letter['receive_date'] <= now
                 else 'upcoming'
             ),
         }
@@ -211,7 +215,7 @@ def view_letter(letter_id):
     images = get_letter_images(letter['image'])
 
     # Prevent opening letters before their delivery date
-    if letter['receive_date'] > date.today().isoformat():
+    if letter['receive_date'] > datetime.now().isoformat(timespec='minutes'):
         abort(403)
 
     # Only dequeue if the letter hasn't been opened yet
@@ -225,9 +229,9 @@ def view_letter(letter_id):
     created_date = datetime.fromisoformat(
         letter['created_at']
     ).strftime('%B %d, %Y')
-    receive_label = datetime.strptime(
-        letter['receive_date'], '%Y-%m-%d'
-    ).strftime('%B %d, %Y at 12 AM')
+    receive_label = datetime.fromisoformat(
+        letter['receive_date']
+    ).strftime('%B %d, %Y at %I:%M %p')
     profile = db.execute(
         'SELECT display_name FROM profile WHERE id = 1'
     ).fetchone()
@@ -259,8 +263,9 @@ def view_capsule(letter_id):
 
     images = get_letter_images(letter['image'])
 
-    if letter['receive_date'] > date.today().isoformat():
+    if letter['receive_date'] > datetime.now().isoformat(timespec='minutes'):
         abort(403)
+
     if letter['opened_at'] is None:
         queue = LetterQueue(db)
         letter = queue.dequeue(letter_id)
@@ -270,9 +275,9 @@ def view_capsule(letter_id):
     created_date = datetime.fromisoformat(
         letter['created_at']
     ).strftime('%B %d, %Y')
-    receive_label = datetime.strptime(
-        letter['receive_date'], '%Y-%m-%d'
-    ).strftime('%B %d, %Y at 12 AM')
+    receive_label = datetime.fromisoformat(
+        letter['receive_date']
+    ).strftime('%B %d, %Y at %I:%M %p')
     profile = db.execute(
         'SELECT display_name FROM profile WHERE id = 1'
     ).fetchone()
