@@ -809,6 +809,7 @@
     .letter-card {
         padding-left: 64px;
     }
+}
 
 
 @media (max-width: 700px) {
@@ -884,7 +885,7 @@
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: rgba(0, 0, 0, 0.88);
+    background: rgba(0, 0, 0, 0.85);
     justify-content: center;
     align-items: center;
     padding: 30px;
@@ -895,8 +896,10 @@
 }
 
 .image-lightbox img {
-    max-width: 90vw;
+    max-width: 90%;
     max-height: 85vh;
+    width: auto;
+    height: auto;
     object-fit: contain;
     border-radius: 10px;
 }

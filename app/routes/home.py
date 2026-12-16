@@ -48,7 +48,7 @@ def home():
         'SUM(CASE WHEN receive_date > ? THEN 1 ELSE 0 END) AS upcoming, '
         'SUM(CASE WHEN opened_at IS NOT NULL THEN 1 ELSE 0 END) AS opened '
         'FROM letters',
-        (date.today().isoformat(),),
+        (datetime.now().strftime('%Y-%m-%dT%H:%M'),),
     ).fetchone()
 
     return render_template(

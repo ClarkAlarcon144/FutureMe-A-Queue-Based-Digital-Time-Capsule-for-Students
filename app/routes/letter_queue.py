@@ -62,7 +62,7 @@ class LetterQueue:
             receive_date, created_at, letter_id = self.queue[0]
 
             # Check if the earliest letter is eligible
-            if receive_date > date.today().isoformat():
+            if receive_date > datetime.now().strftime('%Y-%m-%dT%H:%M'):
                 return None
 
             letter = self.db.execute(
@@ -81,7 +81,7 @@ class LetterQueue:
 
     def dequeue(self, letter_id):
         # Get the current date and time
-        today = date.today().isoformat()
+        now = datetime.now().strftime('%Y-%m-%dT%H:%M')
         opened_at = datetime.now(timezone.utc).isoformat(timespec='seconds')
 
         # Atomically mark the letter as opened
@@ -90,7 +90,7 @@ class LetterQueue:
             'WHERE id = ? '
             'AND opened_at IS NULL '
             'AND receive_date <= ?',
-            (opened_at, letter_id, today)
+            (opened_at, letter_id, now)
         )
 
         # Check whether exactly one letter was updated

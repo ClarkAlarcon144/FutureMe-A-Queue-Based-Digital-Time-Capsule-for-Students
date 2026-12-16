@@ -1,7 +1,7 @@
 import os
 import re
 import uuid
-from datetime import date
+from datetime import date, datetime
 
 from flask import (
     Blueprint, abort, current_app, redirect, render_template, request,
@@ -125,7 +125,7 @@ def _profile_form_data():
             parsed = date.fromisoformat(data['birthday'])
         except ValueError:
             return data, 'Please enter a valid birthday.'
-        if parsed.isoformat() != data['birthday'] or parsed.year < 1900 or parsed > date.today():
+        if parsed.isoformat() != data['birthday'] or parsed.year < 1900 or parsed > datetime.now().strftime('%Y-%m-%dT%H:%M'):
             return data, 'Please enter a valid birthday.'
     return data, None
 

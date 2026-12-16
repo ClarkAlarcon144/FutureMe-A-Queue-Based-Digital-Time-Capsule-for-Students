@@ -125,7 +125,7 @@
 {% block scripts %}
 <script>
 document.querySelectorAll('.countdown[data-delivery]').forEach(function (element) {
-    const delivery = new Date(element.dataset.delivery + 'T00:00:00');
+    const delivery = new Date(element.dataset.delivery);
     function update() {
         const remaining = delivery - new Date();
         if (remaining <= 0) {
