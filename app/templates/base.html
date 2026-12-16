@@ -6,6 +6,12 @@
 
     <title>{% block title %}FutureMe{% endblock %}</title>
 
+    <script>
+        const savedTheme = localStorage.getItem("theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+    </script>
+
+
     <!-- Shared CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
@@ -22,8 +28,6 @@
     <main>
         {% block content %}{% endblock %}
     </main>
-
-    {% include 'partials/footer.html' %}
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 

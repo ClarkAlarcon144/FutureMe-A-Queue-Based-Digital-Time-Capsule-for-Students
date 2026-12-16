@@ -8,91 +8,173 @@
 {% endblock %}
 
 {% block content %}
+{% macro render_letter_card(letter) %}
+<article class="letter-card letter-card-{{ letter.status }}" data-letter-status="{{ letter.status }}" data-created="{{ letter.created_at }}" data-delivery="{{ letter.receive_date }}">
+    <section class="letter-card-main">
+        <h2>{{ letter.title }}</h2>
+        {% if letter.status == 'ready' %}
+        <div class="letter-status-banner ready-banner">• Opens within 24 hrs</div>
+        {% elif letter.status == 'opened' %}
+        <div class="letter-status-banner unlocked-banner">• Your capsule is unlocked!</div>
+        {% else %}
+        <div class="letter-status-banner upcoming-banner">• Waiting to mature</div>
+        {% endif %}
 
-<section class="letters-section" aria-labelledby="letters-heading">
-    <header class="letters-header">
-        <div>
-            <p class="letters-eyebrow">Your collection</p>
-            <h1 id="letters-heading">My Letters</h1>
-            <p class="letters-intro">Every note you have saved for the future, all in one place.</p>
+        <div class="letter-card-details">
+            <div class="letter-detail-row">
+                <span class="detail-clock" aria-hidden="true"></span>
+                <span><strong>Time remaining:</strong> <span class="countdown" data-delivery="{{ letter.receive_date }}">0y 0m 0d 0h 0m 0s</span></span>
+            </div>
+            <div class="letter-detail-row">
+                <span class="detail-calendar" aria-hidden="true">₹</span>
+                <span><strong>Letter’s maturity:</strong> <span class="maturity">Calculating...</span></span>
+            </div>
+            <img class="detail-envelope"
+                 src="{{ url_for('static', filename='images/email 1 (Small).png') }}"
+                 alt=""
+                 aria-hidden="true">
         </div>
-        <a class="letters-create-link" href="{{ url_for('letters.write_letter') }}">Write a letter</a>
+    </section>
+
+    <a class="letter-view-info" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}"><span class="visually-hidden">View letter</span><span>View Info</span></a>
+
+    <form class="letter-delete" method="post"
+        action="{{ url_for('letters.delete_letter', letter_id=letter.id) }}"
+        onsubmit="return confirm('Delete this letter permanently?');">
+        <button type="submit" aria-label="Delete {{ letter.title }}" title="Delete letter">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>
+            </svg>
+        </button>
+    </form>
+</article>
+{% endmacro %}
+
+<section class="letters-page" aria-labelledby="letters-heading">
+    <header class="letters-titlebar">
+        <div>
+            <h1 id="letters-heading">My Letters</h1>
+            <p>Written with sincerity</p>
+        </div>
+        <span class="title-heart" aria-hidden="true">♡</span>
     </header>
 
     {% if saved %}
     <p class="letters-notice" role="status">Your letter has been saved.</p>
     {% endif %}
-    {% if updated %}
-    <p class="letters-notice" role="status">Your letter has been updated.</p>
-    {% endif %}
     {% if deleted %}
     <p class="letters-notice" role="status">Your letter has been deleted.</p>
     {% endif %}
 
-    <form class="letters-filters" method="get" action="{{ url_for('letters.letters') }}">
-        <label class="letters-search">
-            <span>Search letters</span>
-            <input type="search" name="q" value="{{ search }}" placeholder="Search title or letter text">
-        </label>
-        <label class="letters-status-filter">
-            <span>Delivery status</span>
-            <select name="status">
-                <option value="all" {% if status == 'all' %}selected{% endif %}>All letters</option>
-                <option value="upcoming" {% if status == 'upcoming' %}selected{% endif %}>Upcoming</option>
-                <option value="ready" {% if status == 'ready' %}selected{% endif %}>Ready to open</option>
-                <option value="opened" {% if status == 'opened' %}selected{% endif %}>Opened</option>
-            </select>
-        </label>
-        <button type="submit" class="letters-filter-button">Apply filters</button>
-        {% if search or status != 'all' %}
-        <a class="letters-clear-link" href="{{ url_for('letters.letters') }}">Clear</a>
-        {% endif %}
+    <form class="letters-filters" method="get" action="{{ url_for('letters.letters') }}" aria-label="Letter filters">
+        <label class="visually-hidden" for="letter-search">Search letters</label>
+        <input id="letter-search" type="search" name="q" value="{{ search }}"
+            placeholder="Search by title or content">
+        <select name="status" aria-label="Delivery status">
+            <option value="all" {% if status == 'all' %}selected{% endif %}>All letters</option>
+            <option value="upcoming" {% if status == 'upcoming' %}selected{% endif %}>Upcoming</option>
+            <option value="ready" {% if status == 'ready' %}selected{% endif %}>Ready to open</option>
+            <option value="opened" {% if status == 'opened' %}selected{% endif %}>Opened</option>
+        </select>
+        <button type="submit">Search</button>
     </form>
 
-    {% if letters %}
-    <div class="letters-list">
-        {% for letter in letters %}
-        <article class="letter-card">
-            <div class="letter-card-topline">
-                <p class="letter-date">For {{ letter.receive_date }}</p>
-                <span class="letter-status letter-status-{{ letter.status }}">
-                    {% if letter.status == 'opened' %}Opened
-                    {% elif letter.status == 'ready' %}Ready to open
-                    {% else %}Upcoming{% endif %}
-                </span>
-            </div>
-            <h2>{{ letter.title }}</h2>
-            {% if letter.status == 'upcoming' %}
-            <p class="letter-preview">Available on {{ letter.receive_date }}</p>
-            {% endif %}
-            <a class="letter-view-link" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}">
-                View letter <span aria-hidden="true">→</span>
-            </a>
-            <div class="letter-card-actions">
-                <a class="letter-edit-link" href="{{ url_for('letters.edit_letter', letter_id=letter.id) }}">Edit</a>
-                <form method="post"
-                      action="{{ url_for('letters.delete_letter', letter_id=letter.id) }}"
-                      onsubmit="return confirm('Delete this letter permanently?');">
-                    <button class="letter-delete-button" type="submit">Delete</button>
-                </form>
-            </div>
-        </article>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="letters-empty">
-        <div class="letters-empty-icon" aria-hidden="true">♡</div>
-        {% if search or status != 'all' %}
-        <h2>No letters match these filters</h2>
-        <p>Try another search or clear the filters to see your full collection.</p>
-        <a class="letters-view-all" href="{{ url_for('letters.letters') }}">View all letters</a>
-        {% else %}
-        <h2>Your letter history starts here</h2>
-        <p>Write a note to your future self and it will appear here.</p>
-        <a class="letters-view-all" href="{{ url_for('letters.write_letter') }}">Write your first letter</a>
-        {% endif %}
-    </div>
-    {% endif %}
-</section>
+    <div class="letters-layout">
+        <div class="letters-main">
+            {% if active_letters or opened_letters %}
+                {% if active_letters %}
+                <section class="letter-group" aria-labelledby="active-letters-heading">
+                    <header class="letter-group-header">
+                        <h2 id="active-letters-heading">
+                            {% if status == 'upcoming' %}Upcoming Letters
+                            {% elif status == 'ready' %}Ready to Open
+                            {% else %}Upcoming &amp; Ready to Open{% endif %}
+                        </h2>
+                        <span>{{ active_letters|length }}</span>
+                    </header>
+                    <div class="letters-list" tabindex="0" aria-label="Upcoming and ready-to-open letters">
+                        {% for letter in active_letters %}
+                            {{ render_letter_card(letter) }}
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
 
+                {% if opened_letters %}
+                <section class="letter-group opened-letter-group" aria-labelledby="opened-letters-heading">
+                    <header class="letter-group-header">
+                        <h2 id="opened-letters-heading">Opened Letters</h2>
+                        <span>{{ opened_letters|length }}</span>
+                    </header>
+                    <div class="letters-list" tabindex="0" aria-label="Opened letters">
+                        {% for letter in opened_letters %}
+                            {{ render_letter_card(letter) }}
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+            {% else %}
+            <div class="letters-empty">
+                <div class="letters-empty-icon" aria-hidden="true">♡</div>
+                {% if search or status != 'all' %}
+                <h2>No letters match these filters</h2>
+                <p>Try another search or view your full collection.</p>
+                <a class="letters-view-all" href="{{ url_for('letters.letters') }}">View all letters</a>
+                {% else %}
+                <h2>Your letter history starts here</h2>
+                <p>Write a note to your future self.</p>
+                <a class="letters-view-all" href="{{ url_for('letters.write_letter') }}">Write your first letter</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="memory-art" aria-hidden="true">
+                <div class="memory-ribbon">Make<br><span>a</span><br>memory</div>
+                <span class="memory-heart heart-one">♡</span>
+                <span class="memory-heart heart-two">♡</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="letters-footer-action">
+        <a href="{{ url_for('letters.write_letter') }}">Create another capsule</a>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function formatDuration(milliseconds) {
+    const safeRemaining = Math.max(0, milliseconds);
+    const totalSeconds = Math.floor(safeRemaining / 1000);
+    const years = Math.floor(totalSeconds / (365 * 24 * 60 * 60));
+    const months = Math.floor((totalSeconds % (365 * 24 * 60 * 60)) / (30 * 24 * 60 * 60));
+    const days = Math.floor((totalSeconds % (30 * 24 * 60 * 60)) / (24 * 60 * 60));
+    const hours = Math.floor((totalSeconds % (24 * 60 * 60)) / (60 * 60));
+    const minutes = Math.floor((totalSeconds % (60 * 60)) / 60);
+    const seconds = totalSeconds % 60;
+    return years + 'y ' + months + 'm ' + days + 'd ' + hours + 'h ' + minutes + 'm ' + seconds + 's';
+}
+
+document.querySelectorAll('.letter-card').forEach(function (card) {
+    const countdown = card.querySelector('.countdown');
+    const maturity = card.querySelector('.maturity');
+    const delivery = new Date(card.dataset.delivery);
+    const created = new Date(card.dataset.created);
+
+    function update() {
+        const remaining = delivery - new Date();
+        if (remaining <= 0) {
+            countdown.textContent = '0y 0m 0d 0h 0m 0s';
+            return;
+        }
+        countdown.textContent = formatDuration(remaining);
+    }
+
+    maturity.textContent = formatDuration(delivery - created);
+    update();
+    window.setInterval(update, 1000);
+});
+</script>
 {% endblock %}

@@ -1,9 +1,10 @@
 import os
 import tempfile
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from app import create_app
+from app.database import get_db
 
 
 class LetterHistoryTestCase(unittest.TestCase):
@@ -32,6 +33,56 @@ class LetterHistoryTestCase(unittest.TestCase):
             'letter-content': content,
         })
 
+    def test_letters_are_separated_and_searchable_in_scrollable_groups(self):
+        now = datetime.now()
+        with self.app.app_context():
+            db = get_db()
+            db.executemany(
+                'INSERT INTO letters '
+                '(title, receive_date, content, created_at, opened_at) '
+                'VALUES (?, ?, ?, ?, ?)',
+                [
+                    (
+                        'Upcoming exam',
+                        (now + timedelta(days=2)).isoformat(timespec='minutes'),
+                        'Searchable future note',
+                        now.isoformat(timespec='seconds'),
+                        None,
+                    ),
+                    (
+                        'Ready reminder',
+                        (now - timedelta(days=2)).isoformat(timespec='minutes'),
+                        'A note ready to open',
+                        now.isoformat(timespec='seconds'),
+                        None,
+                    ),
+                    (
+                        'Opened memory',
+                        (now - timedelta(days=3)).isoformat(timespec='minutes'),
+                        'Searchable opened note',
+                        now.isoformat(timespec='seconds'),
+                        now.isoformat(timespec='seconds'),
+                    ),
+                ],
+            )
+            db.commit()
+
+        history = self.client.get('/my-letters')
+        self.assertEqual(history.status_code, 200)
+        active_section, opened_section = history.data.split(
+            b'id="opened-letters-heading"', 1
+        )
+        self.assertIn(b'data-letter-status="upcoming"', active_section)
+        self.assertIn(b'data-letter-status="ready"', active_section)
+        self.assertNotIn(b'Opened memory', active_section)
+        self.assertIn(b'data-letter-status="opened"', opened_section)
+        self.assertEqual(history.data.count(b'class="letters-list"'), 2)
+
+        search_results = self.client.get('/my-letters?q=Searchable')
+        self.assertIn(b'Upcoming exam', search_results.data)
+        self.assertIn(b'Opened memory', search_results.data)
+        self.assertNotIn(b'Ready reminder', search_results.data)
+
     def test_saving_a_letter_adds_history_and_detail_view(self):
         response = self.save_letter(
             'Graduation day',
@@ -48,7 +99,7 @@ class LetterHistoryTestCase(unittest.TestCase):
         self.assertEqual(detail.status_code, 200)
         self.assertIn(b'Dear future me', detail.data)
 
-    def test_future_letter_can_be_opened_from_history(self):
+    def test_future_letter_cannot_be_opened_before_delivery(self):
         self.save_letter(
             'A future secret',
             (date.today() + timedelta(days=2)).isoformat(),
@@ -58,14 +109,45 @@ class LetterHistoryTestCase(unittest.TestCase):
         history = self.client.get('/my-letters')
         self.assertIn(b'A future secret', history.data)
         self.assertNotIn(b'This content must stay hidden', history.data)
-        self.assertIn(b'View letter', history.data)
         detail = self.client.get('/my-letters/1')
-        self.assertEqual(detail.status_code, 200)
-        self.assertIn(b'This content must stay hidden', detail.data)
-        opened = self.client.get('/my-letters?status=opened')
-        self.assertIn(b'A future secret', opened.data)
+        self.assertEqual(detail.status_code, 403)
+        self.assertNotIn(b'This content must stay hidden', detail.data)
         upcoming = self.client.get('/my-letters?status=upcoming')
-        self.assertNotIn(b'A future secret', upcoming.data)
+        self.assertIn(b'A future secret', upcoming.data)
+
+    def test_opened_letter_remains_accessible_in_memories(self):
+        self.save_letter(
+            'A one-time letter',
+            date.today().isoformat(),
+            'Visible only once',
+        )
+
+        first_view = self.client.get('/my-letters/1')
+        self.assertEqual(first_view.status_code, 200)
+        self.assertIn(b'Your capsule is unlocked!', first_view.data)
+        self.assertNotIn(b'Visible only once', first_view.data)
+        self.assertIn(b'/my-letters/1/capsule', first_view.data)
+
+        second_view = self.client.get('/my-letters/1')
+        self.assertEqual(second_view.status_code, 200)
+        self.assertNotIn(b'Visible only once', second_view.data)
+
+        capsule_view = self.client.get('/my-letters/1/capsule')
+        self.assertEqual(capsule_view.status_code, 200)
+        self.assertIn(b'Visible only once', capsule_view.data)
+
+        opened = self.client.get('/my-letters?status=opened')
+        self.assertIn(b'A one-time letter', opened.data)
+        self.assertIn(b'View letter', opened.data)
+
+        home = self.client.get('/')
+        self.assertIn(b'A one-time letter', home.data)
+        self.assertIn(b'/my-letters/1?source=memories', home.data)
+
+        memory_view = self.client.get('/my-letters/1?source=memories')
+        self.assertEqual(memory_view.status_code, 200)
+        self.assertIn(b'Visible only once', memory_view.data)
+        self.assertIn(b'Back to Memories', memory_view.data)
 
     def test_search_and_delivery_status_filters(self):
         self.save_letter(
@@ -104,7 +186,7 @@ class LetterHistoryTestCase(unittest.TestCase):
     def test_missing_letter_returns_not_found(self):
         self.assertEqual(self.client.get('/my-letters/999').status_code, 404)
 
-    def test_editing_a_letter_updates_its_title_date_and_content(self):
+    def test_letter_edit_route_is_removed(self):
         self.save_letter(
             'Original title',
             date.today().isoformat(),
@@ -112,41 +194,7 @@ class LetterHistoryTestCase(unittest.TestCase):
         )
 
         edit_page = self.client.get('/my-letters/1/edit')
-        self.assertEqual(edit_page.status_code, 200)
-        self.assertIn(b'Original title', edit_page.data)
-
-        response = self.client.post('/my-letters/1/edit', data={
-            'letter-title': 'Updated title',
-            'date': (date.today() + timedelta(days=3)).isoformat(),
-            'letter-content': 'Updated content',
-        })
-
-        self.assertEqual(response.status_code, 302)
-        history = self.client.get('/my-letters')
-        self.assertIn(b'Updated title', history.data)
-        self.assertIn((date.today() + timedelta(days=3)).isoformat().encode(), history.data)
-        self.assertNotIn(b'Original title', history.data)
-
-        detail = self.client.get('/my-letters/1')
-        self.assertIn(b'Updated content', detail.data)
-
-    def test_invalid_letter_edit_does_not_change_saved_letter(self):
-        self.save_letter(
-            'Original title',
-            date.today().isoformat(),
-            'Original content',
-        )
-
-        response = self.client.post('/my-letters/1/edit', data={
-            'letter-title': 'Changed title',
-            'date': 'not-a-date',
-            'letter-content': 'Changed content',
-        })
-
-        self.assertEqual(response.status_code, 400)
-        detail = self.client.get('/my-letters/1')
-        self.assertIn(b'Original title', detail.data)
-        self.assertIn(b'Original content', detail.data)
+        self.assertEqual(edit_page.status_code, 404)
 
     def test_delete_removes_a_letter_and_unknown_ids_return_not_found(self):
         self.save_letter(

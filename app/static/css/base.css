@@ -3,8 +3,9 @@
     --navbar: #fbbcc9;
     --text1: #3f3c3c;
     --text2: #6b3535; 
+    --text3: #301946;
     --heading1: #a53860;
-    --card: #efc5cd;;
+    --card: #fee4e8;
     --redtext: #af4747;
     --browntext: #6a3535;
 
@@ -15,11 +16,14 @@
 }
 
 [data-theme="dark"] {
+    --heading1: #fee4e8;
     --background: #181818;
     --navbar: #582947;
     --text1: #ffeab4;
+    --text3: #fff9c6;
     --card: #a27689;
-    --redtext: #af4747;
+    --redtext: #f5acc6;
+
 
     --bgimage: url("/static/images/dark background.png");
 
@@ -33,9 +37,40 @@
     box-sizing: border-box;
 }
 
-body {
+html {
+    min-height: 100%;
     background-color: var(--background);
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background-image: var(--background);
     color: var(--text1);
 
     transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+
+    background-image: var(--bgimage);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+nav {
+    transition: background-color 0.3s ease;
+}
+
+button,
+a {
+    transition: background-color 0.2s ease,
+                color 0.2s ease,
+                filter 0.2s ease;
 }

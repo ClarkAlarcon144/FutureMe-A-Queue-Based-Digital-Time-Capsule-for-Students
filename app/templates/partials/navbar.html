@@ -4,10 +4,9 @@
     </div>
 
     <div class="picture profile-picture">
-        <a href="{{ url_for('profile.profile') }}" aria-label="Profile picture">
-            {% if session.get('profile_image') %}
-            <img src="{{ url_for('profile.profile_photo', filename=session.get('profile_image')) }}"
-                 alt="Profile picture">
+        <a href="{{ url_for('profile.profile') }}" aria-label="Profile">
+            {% if navbar_avatar_url %}
+            <img src="{{ navbar_avatar_url }}" alt="Profile picture">
             {% else %}
             <img src="{{ url_for('static', filename='images/Ellipse 2.png') }}" alt="">
             {% endif %}
@@ -35,7 +34,9 @@
         </form>
     </div>
 
-    <button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
-        <img id="theme-icon" src="{{ url_for('static', filename='images/sun.png') }}" alt="">
+    <button id="theme-toggle">
+        <img class="sun-icon" src="/static/images/sun.png" alt="Light mode">
+        <img class="moon-icon" src="/static/images/moon.png" alt="Dark mode">
     </button>
+
 </nav>
