@@ -63,13 +63,13 @@ When you are finished using the application, click the **Log Out** option to sec
 
 ## STEPS FOR CODING ANYTHING (READ THIS FIRST BEFORE DOING ANYTHING GUYS)
 
-**1. Get the latest changes from the main branch**
+**1. Get the latest changes from the main branch (DO THIS BEFORE DOING ANYTHING)**
 ```bash
 git checkout main
 git pull origin main
 ```
 
-**2. Create your own feature branch**
+**2. Create your own feature branch (DO THIS BEFORE DOING ANYTHING)**
 
 # IF CREATING A NEW BRANCH
 Use a descriptive name based on the feature you're working on.
