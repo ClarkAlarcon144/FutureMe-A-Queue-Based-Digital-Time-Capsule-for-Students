@@ -1112,6 +1112,19 @@
     color: #ffeab4;
 }
 
+/* These use a muted pink in light mode that disappears on the dark background. */
+[data-theme="dark"] .letter-greeting,
+[data-theme="dark"] .letter-announcement,
+[data-theme="dark"] .revealed-letter h2 {
+    color: #ffeab4;
+}
+
+/* Small text on the mauve card: a slightly lighter cream keeps it easy to read. */
+[data-theme="dark"] .detail-word-count,
+[data-theme="dark"] .letter-content-label {
+    color: #fff5d9;
+}
+
 @media (max-width: 700px) {
     .opened-letter-page {
         width: min(520px, calc(100% - 24px));

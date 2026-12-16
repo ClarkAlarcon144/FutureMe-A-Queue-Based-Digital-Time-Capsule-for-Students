@@ -32,10 +32,26 @@
 
 /* ---------- page + hill background ---------- */
 
-.profile-page {
+/* Make the page fill the screen below the navbar exactly, whatever the navbar's
+   height. (A guessed "100vh minus 13vh" left a gap on tall screens, where the
+   global background showed through.) */
+body:has(.profile-page) {
     display: flex;
     flex-direction: column;
-    min-height: calc(100vh - 13vh);
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+body:has(.profile-page) > main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.profile-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     font-family: var(--profile-font);
 }
 
@@ -246,30 +262,43 @@
     flex: 1;
     padding: 24px clamp(16px, 3.3vw, 36px) 64px;
     color: var(--profile-ink);
-    /* background.png is 1440x1568 and its hilltop sits ~60% down, so the
-       offset below keeps the crest about 70px under the tabs at any width. The max()
-       makes the image grow on tall, narrow screens so it never runs out. */
+    /* The hill image is positioned so its crest sits about 70px under the tabs
+       at any width. --hill-crest is where the hilltop is in the current theme's
+       image, as a fraction of the image's width (the two images differ), and the
+       max() makes the image grow on tall, narrow screens so it never runs out. */
+    --hill-width: max(100vw, 110vh);
+    --hill-crest: 0.659;
     background-color: #8a9f4b;
     background-image: var(--bgimage);
     background-repeat: no-repeat;
-    --hill-width: max(100vw, 110vh);
     background-size: var(--hill-width) auto;
-    background-position: center calc(70px - 0.659 * var(--hill-width));
+    background-position: center calc(70px - var(--hill-crest) * var(--hill-width));
     text-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
 }
 
 [data-theme="dark"] .profile-content {
-    background-color: #2d3520;
+    --hill-crest: 0.521;
+    /* The dark image has a light-green stripe baked into its bottom edge. On tall
+       screens it would show, so a solid layer in the hill's own colour covers
+       everything from where the stripe starts (--hill-strip) downwards. */
+    --hill-strip: 0.917;
+    background-color: #050c0c;
+    background-image: linear-gradient(#050c0c, #050c0c), var(--bgimage);
+    background-size: 100% 100%, var(--hill-width) auto;
+    background-position:
+        0 calc(70px + (var(--hill-strip) - var(--hill-crest)) * var(--hill-width)),
+        center calc(70px - var(--hill-crest) * var(--hill-width));
     text-shadow: none;
 }
 
-/* Darkens the hill in dark mode; a separate layer so it can fade. */
+/* A light shade over the night sky in dark mode so the text stays readable;
+   a separate layer so it can fade. */
 .profile-content::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: rgba(24, 24, 24, 0.62);
+    background: rgba(12, 10, 22, 0.28);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;
