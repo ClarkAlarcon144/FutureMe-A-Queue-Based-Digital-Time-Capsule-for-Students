@@ -11,6 +11,7 @@
 {% macro render_letter_card(letter) %}
 <article class="letter-card letter-card-{{ letter.status }}" data-letter-status="{{ letter.status }}" data-created="{{ letter.created_at }}" data-delivery="{{ letter.receive_date }}">
     <section class="letter-card-main">
+        <h2>{{ letter.title }}</h2>
         {% if letter.status == 'ready' %}
         <div class="letter-status-banner ready-banner">• Opens within 24 hrs</div>
         {% elif letter.status == 'opened' %}
