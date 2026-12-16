@@ -189,10 +189,17 @@ def letters():
         }
         for letter in letters
     ]
+    active_letters = [
+        letter for letter in letter_items if letter['status'] != 'opened'
+    ]
+    opened_letters = [
+        letter for letter in letter_items if letter['status'] == 'opened'
+    ]
 
     return render_template(
         'pages/letters.html',
-        letters=letter_items,
+        active_letters=active_letters,
+        opened_letters=opened_letters,
         search=search,
         status=status,
         saved=request.args.get('saved') == '1',

@@ -7,12 +7,14 @@
 
 .letters-titlebar {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
     width: min(360px, 100%);
     height: 104px;
     max-width: none;
-    margin: 0 0 0 5%;
+    margin: 0 auto;
+    text-align: center;
 }
 
 .letters-titlebar h1 {
@@ -36,7 +38,7 @@
 }
 
 .title-heart {
-    margin: 10px 2px 0 0;
+    margin: 0;
     color: #fff;
     font-family: Georgia, serif;
     font-size: 3.3rem;
@@ -46,18 +48,130 @@
 
 .letters-layout {
     display: grid;
-    grid-template-columns: minmax(0, 820px) 180px;
+    grid-template-columns: minmax(0, 820px);
     gap: 28px;
     max-width: 1040px;
+    justify-content: center;
+    margin-inline: auto;
+}
+
+.letters-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(820px, 100%);
+    margin: 0 auto 22px;
+}
+
+.letters-filters input,
+.letters-filters select,
+.letters-filters button {
+    min-height: 42px;
+    border: 1px solid rgba(164, 68, 100, 0.35);
+    border-radius: 12px;
+    font: inherit;
+}
+
+.letters-filters input,
+.letters-filters select {
+    padding: 0 12px;
+    background: rgba(255, 247, 248, 0.96);
+    color: #684751;
+}
+
+.letters-filters input {
+    flex: 1;
+    min-width: 120px;
+}
+
+.letters-filters select {
+    width: 170px;
+}
+
+.letters-filters button {
+    padding: 0 20px;
+    background: #a24464;
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.letters-filters button:hover {
+    filter: brightness(1.08);
+}
+
+.letters-notice {
+    width: min(820px, 100%);
+    margin: 0 auto 14px;
+    color: #fffaf8;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(68, 75, 106, 0.25);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .letters-main {
     min-width: 0;
 }
 
+.letter-group + .letter-group {
+    margin-top: 24px;
+}
+
+.letter-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 8px 4px;
+    color: #fffaf8;
+    text-shadow: 0 2px 8px rgba(68, 75, 106, 0.25);
+}
+
+.letter-group-header h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+}
+
+.letter-group-header span {
+    display: grid;
+    min-width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 247, 248, 0.92);
+    color: #a24464;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
 .letters-list {
     display: grid;
     gap: 18px;
+    max-height: 500px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px 8px 8px;
+    scrollbar-color: #b86b83 rgba(255, 255, 255, 0.4);
+    scrollbar-width: thin;
+}
+
+.letters-list:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.opened-letter-group .letter-card {
+    background: rgba(242, 222, 232, 0.96);
 }
 
 .letter-card {
@@ -250,7 +364,7 @@
     position: relative;
     width: 280px;
     height: 155px;
-    margin: 24px 0 0 18px;
+    margin: 24px auto 0;
     overflow: hidden;
 }
 
@@ -316,11 +430,6 @@
     text-decoration: none;
 }
 
-.letters-filters,
-.letters-notice {
-    display: none;
-}
-
 .letters-empty {
     display: grid;
     justify-items: center;
@@ -360,6 +469,22 @@
 [data-theme="dark"] .letter-card,
 [data-theme="dark"] .letters-empty {
     background: rgba(146, 96, 119, 0.94);
+}
+
+[data-theme="dark"] .opened-letter-group .letter-card {
+    background: rgba(113, 78, 99, 0.96);
+}
+
+[data-theme="dark"] .letters-filters input,
+[data-theme="dark"] .letters-filters select {
+    border-color: rgba(255, 234, 180, 0.38);
+    background: rgba(80, 57, 71, 0.96);
+    color: #ffeab4;
+}
+
+[data-theme="dark"] .letter-group-header span {
+    background: #6e4c5a;
+    color: #ffeab4;
 }
 
 [data-theme="dark"] .word-badge,
@@ -818,6 +943,19 @@
         padding-top: 18px;
     }
 
+    .letters-filters {
+        flex-wrap: wrap;
+    }
+
+    .letters-filters input {
+        flex-basis: 100%;
+    }
+
+    .letters-filters select {
+        flex: 1;
+        width: auto;
+    }
+
     .letters-layout {
         display: block;
     }
@@ -825,7 +963,7 @@
     .letters-titlebar {
         height: 90px;
         max-width: 360px;
-        margin-left: 0;
+        margin-inline: auto;
     }
 
     .letter-card {

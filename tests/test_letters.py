@@ -1,9 +1,10 @@
 import os
 import tempfile
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from app import create_app
+from app.database import get_db
 
 
 class LetterHistoryTestCase(unittest.TestCase):
@@ -31,6 +32,56 @@ class LetterHistoryTestCase(unittest.TestCase):
             'date': receive_date,
             'letter-content': content,
         })
+
+    def test_letters_are_separated_and_searchable_in_scrollable_groups(self):
+        now = datetime.now()
+        with self.app.app_context():
+            db = get_db()
+            db.executemany(
+                'INSERT INTO letters '
+                '(title, receive_date, content, created_at, opened_at) '
+                'VALUES (?, ?, ?, ?, ?)',
+                [
+                    (
+                        'Upcoming exam',
+                        (now + timedelta(days=2)).isoformat(timespec='minutes'),
+                        'Searchable future note',
+                        now.isoformat(timespec='seconds'),
+                        None,
+                    ),
+                    (
+                        'Ready reminder',
+                        (now - timedelta(days=2)).isoformat(timespec='minutes'),
+                        'A note ready to open',
+                        now.isoformat(timespec='seconds'),
+                        None,
+                    ),
+                    (
+                        'Opened memory',
+                        (now - timedelta(days=3)).isoformat(timespec='minutes'),
+                        'Searchable opened note',
+                        now.isoformat(timespec='seconds'),
+                        now.isoformat(timespec='seconds'),
+                    ),
+                ],
+            )
+            db.commit()
+
+        history = self.client.get('/my-letters')
+        self.assertEqual(history.status_code, 200)
+        active_section, opened_section = history.data.split(
+            b'id="opened-letters-heading"', 1
+        )
+        self.assertIn(b'data-letter-status="upcoming"', active_section)
+        self.assertIn(b'data-letter-status="ready"', active_section)
+        self.assertNotIn(b'Opened memory', active_section)
+        self.assertIn(b'data-letter-status="opened"', opened_section)
+        self.assertEqual(history.data.count(b'class="letters-list"'), 2)
+
+        search_results = self.client.get('/my-letters?q=Searchable')
+        self.assertIn(b'Upcoming exam', search_results.data)
+        self.assertIn(b'Opened memory', search_results.data)
+        self.assertNotIn(b'Ready reminder', search_results.data)
 
     def test_saving_a_letter_adds_history_and_detail_view(self):
         response = self.save_letter(

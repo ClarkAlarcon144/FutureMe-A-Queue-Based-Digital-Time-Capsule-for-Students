@@ -8,6 +8,58 @@
 {% endblock %}
 
 {% block content %}
+{% macro render_letter_card(letter) %}
+<article class="letter-card letter-card-{{ letter.status }}" data-letter-status="{{ letter.status }}">
+    <div class="word-badge">A {{ letter.word_count }}-word letter</div>
+
+    <div class="letter-card-content">
+        <h2>For me</h2>
+
+        {% if letter.status == 'upcoming' %}
+        <div class="letter-meta">
+            <span class="calendar-icon" aria-hidden="true">
+                <span>13</span>
+            </span>
+            <div>
+                <p class="countdown" data-delivery="{{ letter.receive_date }}">00h 00m 00s</p>
+                <p class="delivery-date">Opens {{ letter.receive_label }}</p>
+            </div>
+        </div>
+        <span class="letter-status-label">Upcoming</span>
+
+        {% elif letter.status == 'ready' %}
+        <div class="letter-meta ready-meta">
+            <span class="calendar-icon" aria-hidden="true"><span>♪</span></span>
+            <div>
+                <p class="countdown ready-time">00h 00m 00s</p>
+                <p class="delivery-date">Opens {{ letter.receive_label }}</p>
+            </div>
+        </div>
+        <a class="ready-link" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}">
+            <span class="play-button" aria-hidden="true">▶</span>
+            <span>ready to view!</span>
+        </a>
+
+        {% else %}
+        <div class="letter-meta">
+            <span class="calendar-icon opened-icon" aria-hidden="true"><span>✓</span></span>
+            <div>
+                <p class="countdown">Opened</p>
+                <p class="delivery-date">{{ letter.receive_label }}</p>
+            </div>
+        </div>
+        <a class="letter-view-link" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}">View letter →</a>
+        {% endif %}
+    </div>
+
+    <form class="letter-delete" method="post"
+        action="{{ url_for('letters.delete_letter', letter_id=letter.id) }}"
+        onsubmit="return confirm('Delete this letter permanently?');">
+        <button type="submit" aria-label="Delete {{ letter.title }}" title="Delete letter">×</button>
+    </form>
+</article>
+{% endmacro %}
+
 <section class="letters-page" aria-labelledby="letters-heading">
     <header class="letters-titlebar">
         <div>
@@ -25,7 +77,9 @@
     {% endif %}
 
     <form class="letters-filters" method="get" action="{{ url_for('letters.letters') }}" aria-label="Letter filters">
-        <input type="search" name="q" value="{{ search }}" placeholder="Search letters">
+        <label class="visually-hidden" for="letter-search">Search letters</label>
+        <input id="letter-search" type="search" name="q" value="{{ search }}"
+            placeholder="Search by title or content">
         <select name="status" aria-label="Delivery status">
             <option value="all" {% if status == 'all' %}selected{% endif %}>All letters</option>
             <option value="upcoming" {% if status == 'upcoming' %}selected{% endif %}>Upcoming</option>
@@ -37,61 +91,38 @@
 
     <div class="letters-layout">
         <div class="letters-main">
-            {% if letters %}
-            <div class="letters-list">
-                {% for letter in letters %}
-                <article class="letter-card letter-card-{{ letter.status }}">
-                    <div class="word-badge">A {{ letter.word_count }}-word letter</div>
-
-                    <div class="letter-card-content">
-                        <h2>For me</h2>
-
-                        {% if letter.status == 'upcoming' %}
-                        <div class="letter-meta">
-                            <span class="calendar-icon" aria-hidden="true">
-                                <span>13</span>
-                            </span>
-                            <div>
-                                <p class="countdown" data-delivery="{{ letter.receive_date }}">00h 00m 00s</p>
-                                <p class="delivery-date">Opens {{ letter.receive_label }}</p>
-                            </div>
-                        </div>
-                        <span class="letter-status-label">Upcoming</span>
-
-                        {% elif letter.status == 'ready' %}
-                        <div class="letter-meta ready-meta">
-                            <span class="calendar-icon" aria-hidden="true"><span>♪</span></span>
-                            <div>
-                                <p class="countdown ready-time">00h 00m 00s</p>
-                                <p class="delivery-date">Opens {{ letter.receive_label }}</p>
-                            </div>
-                        </div>
-                        <a class="ready-link" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}">
-                            <span class="play-button" aria-hidden="true">▶</span>
-                            <span>ready to view!</span>
-                        </a>
-
-                        {% else %}
-                        <div class="letter-meta">
-                            <span class="calendar-icon opened-icon" aria-hidden="true"><span>✓</span></span>
-                            <div>
-                                <p class="countdown">Opened</p>
-                                <p class="delivery-date">{{ letter.receive_label }}</p>
-                            </div>
-                        </div>
-                        <a class="letter-view-link" href="{{ url_for('letters.view_letter', letter_id=letter.id) }}">View letter →</a>
-                        {% endif %}
+            {% if active_letters or opened_letters %}
+                {% if active_letters %}
+                <section class="letter-group" aria-labelledby="active-letters-heading">
+                    <header class="letter-group-header">
+                        <h2 id="active-letters-heading">
+                            {% if status == 'upcoming' %}Upcoming Letters
+                            {% elif status == 'ready' %}Ready to Open
+                            {% else %}Upcoming &amp; Ready to Open{% endif %}
+                        </h2>
+                        <span>{{ active_letters|length }}</span>
+                    </header>
+                    <div class="letters-list" tabindex="0" aria-label="Upcoming and ready-to-open letters">
+                        {% for letter in active_letters %}
+                            {{ render_letter_card(letter) }}
+                        {% endfor %}
                     </div>
+                </section>
+                {% endif %}
 
-                    <form class="letter-delete" method="post"
-                        action="{{ url_for('letters.delete_letter', letter_id=letter.id) }}"
-                        onsubmit="return confirm('Delete this letter permanently?');">
-                        <button type="submit" aria-label="Delete {{ letter.title }}" title="Delete letter">×</button>
-                    </form>
-                </article>
-                {% endfor %}
-            </div>
-
+                {% if opened_letters %}
+                <section class="letter-group opened-letter-group" aria-labelledby="opened-letters-heading">
+                    <header class="letter-group-header">
+                        <h2 id="opened-letters-heading">Opened Letters</h2>
+                        <span>{{ opened_letters|length }}</span>
+                    </header>
+                    <div class="letters-list" tabindex="0" aria-label="Opened letters">
+                        {% for letter in opened_letters %}
+                            {{ render_letter_card(letter) }}
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
             {% else %}
             <div class="letters-empty">
                 <div class="letters-empty-icon" aria-hidden="true">♡</div>
