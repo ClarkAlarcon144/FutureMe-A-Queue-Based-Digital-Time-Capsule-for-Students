@@ -247,12 +247,22 @@ class ProfileTestCase(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(folder, 'upload-plus.png')))
 
     def test_choosing_a_preset_sets_the_avatar(self):
+        with self.client.session_transaction() as session:
+            session['user_email'] = 'student@example.com'
+
         response = self.client.post('/profile/avatar', data={'preset': 'glasses'})
 
         self.assertEqual(response.status_code, 302)
         page = self.client.get('/profile')
         self.assertIn(b'/static/images/avatars/glasses.png', page.data)
         self.assertNotIn(b'profile-avatar"><span', page.data)
+
+        home = self.client.get('/')
+        self.assertIn(b'class="picture profile-picture"', home.data)
+        self.assertIn(
+            b'src="/static/images/avatars/glasses.png" alt="Profile picture"',
+            home.data,
+        )
 
     def test_current_preset_is_marked_in_the_picker(self):
         self.client.post('/profile/avatar', data={'preset': 'bow'})

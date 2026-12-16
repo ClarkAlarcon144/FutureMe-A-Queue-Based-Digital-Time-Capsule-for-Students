@@ -16,7 +16,10 @@
         <a class="nav-icon-link" href="{{ url_for('profile.profile') }}" aria-label="Profile" title="Profile">
             <img src="{{ url_for('static', filename='images/Ellipse 2.png') }}" alt="">
         </a>
-        <a class="redtext" href="{{ url_for('auth.logout') }}">Log Out</a>
+        <form class="logout-form" method="post" action="{{ url_for('auth.logout') }}"
+              onsubmit="return confirm('Are you sure you want to log out?')">
+            <button class="logout-button" type="submit">Log Out</button>
+        </form>
     </div>
 
     <button id="theme-toggle">

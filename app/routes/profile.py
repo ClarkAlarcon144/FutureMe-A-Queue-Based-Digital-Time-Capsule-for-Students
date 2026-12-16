@@ -82,6 +82,14 @@ def _avatar_url(avatar):
     return _upload_url(avatar)
 
 
+@profile_bp.app_context_processor
+def inject_navbar_avatar():
+    profile = _get_profile()
+    return {
+        'navbar_avatar_url': _avatar_url(profile['avatar']) if profile else None,
+    }
+
+
 def _avatar_choices(avatar):
     selected = _current_preset(avatar)
     return [

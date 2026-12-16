@@ -41,10 +41,16 @@ def init_db(app):
             name TEXT NOT NULL,
             email TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL,
+            profile_image TEXT,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
         """
     )
+    columns = {
+        row[1] for row in connection.execute("PRAGMA table_info(users)")
+    }
+    if "profile_image" not in columns:
+        connection.execute("ALTER TABLE users ADD COLUMN profile_image TEXT")
     connection.commit()
     connection.close()
 
@@ -107,6 +113,7 @@ def signup():
 
         session["user_email"] = email.strip().lower()
         session["user_name"] = name.strip()
+        session["profile_image"] = None
         flash(message, "success")
         return redirect(url_for("home.home"))
 
@@ -120,7 +127,7 @@ def login():
         password = request.form.get("password") or ""
 
         account = get_db().execute(
-            "SELECT name, email, password_hash FROM users WHERE email = ?",
+            "SELECT name, email, password_hash, profile_image FROM users WHERE email = ?",
             (email,),
         ).fetchone()
         if account is None or not check_password_hash(account["password_hash"], password):
@@ -129,6 +136,7 @@ def login():
 
         session["user_email"] = account["email"]
         session["user_name"] = account["name"]
+        session["profile_image"] = account["profile_image"]
         flash("Logged in successfully.", "success")
         return redirect(url_for("home.home"))
 
@@ -155,6 +163,7 @@ def account_create():
 
     session["user_email"] = email.strip().lower()
     session["user_name"] = name.strip()
+    session["profile_image"] = None
     flash(message, "success")
     return redirect(url_for("home.home"))
 
