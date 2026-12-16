@@ -64,7 +64,11 @@
 }
 
 .letters-filters {
-    display: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(820px, 100%);
+    margin: 8px auto 18px;
 }
 
 .letters-filters input,
@@ -144,6 +148,8 @@
 .letter-group-header h2 {
     font-family: Georgia, "Times New Roman", serif;
     font-size: 1.3rem;
+    color: #000;
+    text-shadow: none;
 }
 
 .letter-group-header span {
@@ -353,6 +359,7 @@
     color: #b44d6c;
     font-family: Georgia, "Times New Roman", serif;
     font-size: 1.25rem;
+    overflow-wrap: anywhere;
 }
 
 .letter-meta {
