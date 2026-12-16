@@ -651,15 +651,36 @@
 }
 
 .opened-letter-group {
+    position: relative;
     margin-top: 28px;
     padding-top: 18px;
-    border-top: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.opened-letter-group::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 8px;
+    left: 8px;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(190, 92, 123, 0.55) 8%,
+        rgba(190, 92, 123, 0.88) 50%,
+        rgba(190, 92, 123, 0.55) 92%,
+        transparent
+    );
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .opened-letter-group-no-active {
     margin-top: 0;
     padding-top: 0;
-    border-top: 0;
+}
+
+.opened-letter-group-no-active::before {
+    content: none;
 }
 
 .memory-art,
