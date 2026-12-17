@@ -1,3 +1,15 @@
+*,
+*::before,
+*::after {
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        fill 0.3s ease,
+        filter 0.3s ease;
+}
+
 :root {
     --background: #ffffff;
     --navbar: #fbbcc9;
@@ -13,6 +25,9 @@
 
     --rectangle-left-gradient: #fee4e8;
     --rectangle-right-gradient: #e6a6b6;
+    --hue: 0deg;
+    --brightness: 100%;
+    --saturation: 100%;
 }
 
 [data-theme="dark"] {
@@ -23,6 +38,10 @@
     --text3: #fff9c6;
     --card: #a27689;
     --redtext: #f5acc6;
+
+    --hue: 55deg;
+    --brightness: 400%;
+    --saturation: 50%;
 
 
     --bgimage: url("/static/images/dark background.png");

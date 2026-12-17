@@ -135,7 +135,11 @@ def _profile_form_data():
             parsed = date.fromisoformat(data['birthday'])
         except ValueError:
             return data, 'Please enter a valid birthday.'
-        if parsed.isoformat() != data['birthday'] or parsed.year < 1900 or parsed > datetime.now().strftime('%Y-%m-%dT%H:%M'):
+        if (
+            parsed.isoformat() != data['birthday']
+            or parsed.year < 1900
+            or parsed > date.today()
+        ):
             return data, 'Please enter a valid birthday.'
     return data, None
 
