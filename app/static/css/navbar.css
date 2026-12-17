@@ -6,7 +6,7 @@
     padding: 10px clamp(16px, 3vw, 40px);
     width: 100%;
     height: 13vh;
-    min-height: 72px;
+    min-height: 90px;
     max-height: 110px;
     background-color: var(--navbar);
     color: var(--text1);
@@ -53,7 +53,7 @@
     background: transparent;
     color: var(--redtext);
     font: inherit;
-    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    font-size: clamp(1.5rem, 1.5vw, 1.7rem);
     font-weight: 650;
     cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
@@ -72,8 +72,8 @@
 }
 
 .picture {
-    width: clamp(42px, 5vw, 64px);
-    height: clamp(42px, 5vw, 64px);
+    width: clamp(62px, 5vw, 84px);
+    height: clamp(62px, 5vw, 84px);
     flex: 0 0 auto;
     display: flex;
     justify-content: center;
@@ -115,28 +115,25 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: clamp(2px, 0.5vw, 8px);
+    gap: clamp(5px, 0.5vw, 11spx);
     margin-left: auto;
 }
 
+.nav-links a {
+    font-size: 35px;
+}
+
 .nav-links a.nav-icon-link {
-    flex: 0 0 48px;
-    width: 48px;
-    height: 48px;
-    padding: 6px;
+    flex: 0 0 90px;
+    width: 90px;
+    height: 90px;
+    padding: 0px;
 }
 
 .nav-icon-link img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-}
-
-.nav-links a.nav-icon-link {
-    flex: 0 0 56px;
-    width: 56px;
-    height: 56px;
-    padding: 0;
 }
 
 .nav-icon-link img {
