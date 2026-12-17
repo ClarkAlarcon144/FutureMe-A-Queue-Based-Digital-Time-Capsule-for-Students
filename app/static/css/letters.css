@@ -234,6 +234,12 @@
     color: #857f78;
 }
 
+.letter-card-opened .unlocked-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .letter-card-details {
     position: relative;
     min-height: 82px;
@@ -329,6 +335,10 @@
     object-fit: contain;
     filter: hue-rotate(var(--hue)) brightness(var(--brightness)) saturate(var(--saturation));
 
+}
+
+.detail-envelope-opened {
+    color: #b84d70;
 }
 
 .letter-view-info {
@@ -627,6 +637,22 @@
     background: rgba(76, 58, 68, 0.96);
 }
 
+[data-theme="dark"] .letter-card-upcoming .detail-clock,
+[data-theme="dark"] .letter-card-upcoming .detail-calendar {
+    border-color: #ffeab4;
+}
+
+[data-theme="dark"] .letter-card-upcoming .detail-clock::before,
+[data-theme="dark"] .letter-card-upcoming .detail-clock::after,
+[data-theme="dark"] .letter-card-upcoming .detail-calendar::before,
+[data-theme="dark"] .letter-card-upcoming .detail-calendar::after {
+    background: #ffeab4;
+}
+
+[data-theme="dark"] .letter-card-upcoming .detail-calendar {
+    background: linear-gradient(#ffeab4 0 6px, transparent 6px);
+}
+
 [data-theme="dark"] .letter-view-info,
 [data-theme="dark"] .letter-card-details,
 [data-theme="dark"] .letter-detail-row strong,
@@ -702,6 +728,11 @@
 }
 
 [data-theme="dark"] .opened-letter-group .letter-card {
+    background: transparent;
+}
+
+[data-theme="dark"] .letter-card-upcoming,
+[data-theme="dark"] .letter-card-ready {
     background: transparent;
 }
 
@@ -1134,6 +1165,15 @@
 [data-theme="dark"] .capsule-details-copy,
 [data-theme="dark"] .capsule-details-copy dd,
 [data-theme="dark"] .letter-detail-content {
+    color: #ffeab4;
+}
+
+[data-theme="dark"] .revealed-letter h2,
+[data-theme="dark"] .letter-content-label,
+[data-theme="dark"] .letter-greeting,
+[data-theme="dark"] .letter-announcement,
+[data-theme="dark"] .detail-word-count,
+[data-theme="dark"] .opened-letter-delete button {
     color: #ffeab4;
 }
 

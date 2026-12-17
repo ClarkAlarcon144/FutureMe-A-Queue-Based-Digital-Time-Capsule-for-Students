@@ -79,10 +79,24 @@
         {% endif %}
 
         {% if tab == 'photos' %}
+        {% if photos %}
+        <h2 class="profile-info-title">Photos</h2>
+        <p class="profile-photo-count">{{ photos|length }} {{ 'picture' if photos|length == 1 else 'pictures' }} from your letters</p>
+        <ul class="profile-photos">
+            {% for photo in photos %}
+            <li>
+                <a href="{{ photo.url }}" target="_blank" rel="noopener" title="{{ photo.title }}">
+                    <img src="{{ photo.url }}" alt="Picture from {{ photo.title }}" loading="lazy">
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
         <div class="profile-empty">
             <h2>Photos</h2>
             <p>No photos yet. Pictures you attach to your letters will show up here.</p>
         </div>
+        {% endif %}
         {% else %}
         <h2 class="profile-info-title">Personal Information</h2>
         <dl class="profile-info">
