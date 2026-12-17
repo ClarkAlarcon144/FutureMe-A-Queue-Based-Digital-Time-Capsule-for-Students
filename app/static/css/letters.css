@@ -1427,3 +1427,16 @@
 #active-letters-heading{
     color: var(--text1);
 }
+
+.attached-image-panel img {
+    cursor: zoom-in;
+    transition: transform 0.2s ease;
+}
+
+.attached-image-panel img:hover {
+    transform: scale(1.03);
+}
+
+.image-lightbox img {
+    cursor: default;
+}
