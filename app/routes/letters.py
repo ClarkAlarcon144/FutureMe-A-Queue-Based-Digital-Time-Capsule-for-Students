@@ -166,7 +166,6 @@ def delete_letter(letter_id):
     db.commit()
     return redirect(url_for('letters.letters', deleted='1'))
 
-
 @letters_bp.route('/my-letters')
 def letters():
     status = request.args.get('status', 'all')
@@ -249,15 +248,8 @@ def view_letter(letter_id):
 
     # Prevent opening letters before their delivery date
     if letter['receive_date'] > datetime.now().isoformat(timespec='minutes'):
-        abort(403)
-
-    # Only dequeue if the letter hasn't been opened yet
-    if letter['opened_at'] is None:
-        queue = LetterQueue(db)
-        letter = queue.dequeue(letter_id)
-
-        if letter is None:
-            abort(409)
+        allowed = False
+    else: allowed = True
 
     created_date = datetime.fromisoformat(
         letter['created_at']
@@ -279,8 +271,8 @@ def view_letter(letter_id):
         revealed=False,
         images=images,
         status='opened',
+        allowed = allowed,
     )
-
 
 @letters_bp.route('/my-letters/<int:letter_id>/capsule')
 def view_capsule(letter_id):
@@ -323,6 +315,7 @@ def view_capsule(letter_id):
         word_count=len((letter['content'] or '').split()),
 
         revealed=True,
+        allowed = True,
         images=images,
         status='opened',
     )
