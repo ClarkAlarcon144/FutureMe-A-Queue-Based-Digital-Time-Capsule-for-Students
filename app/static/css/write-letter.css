@@ -156,6 +156,20 @@ input[type="file"]::file-selector-button:hover {
     filter: saturate(1.4)
 }
 
+.image-limit-error {
+    min-height: 20px;
+    margin: 8px 5px 0;
+    color: #b00020;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.image-limit-hint {
+    margin: 0;
+    color: var(--text3);
+    font-size: 16px;
+}
+
 .image-preview {
     display: flex;
     flex-wrap: wrap;

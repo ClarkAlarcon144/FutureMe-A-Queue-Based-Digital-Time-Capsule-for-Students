@@ -17,6 +17,8 @@ from werkzeug.utils import secure_filename
 letters_bp = Blueprint('letters', __name__)
 write_letter_bp = Blueprint('write-letter', __name__)
 
+MAX_LETTER_IMAGES = 4
+
 
 def _letter_form_data():
     receive_date = request.form.get('date', '').strip()
@@ -85,6 +87,16 @@ def write_letter():
             ), 400
         # Handle multiple optional image uploads
         images = request.files.getlist('image-content')
+        valid_images = [image for image in images if image and image.filename]
+
+        if len(valid_images) > MAX_LETTER_IMAGES:
+            return render_template(
+                'pages/write_letter.html',
+                form_data=form_data,
+                error=f'You can attach up to {MAX_LETTER_IMAGES} images only.',
+                now=now
+            ), 400
+
         image_filenames = []
 
         allowed_extensions = {'png', 'jpg', 'jpeg', 'webp'}
@@ -153,7 +165,6 @@ def delete_letter(letter_id):
     db.execute('DELETE FROM letters WHERE id = ?', (letter_id,))
     db.commit()
     return redirect(url_for('letters.letters', deleted='1'))
-
 
 @letters_bp.route('/my-letters')
 def letters():
@@ -237,15 +248,8 @@ def view_letter(letter_id):
 
     # Prevent opening letters before their delivery date
     if letter['receive_date'] > datetime.now().isoformat(timespec='minutes'):
-        abort(403)
-
-    # Only dequeue if the letter hasn't been opened yet
-    if letter['opened_at'] is None:
-        queue = LetterQueue(db)
-        letter = queue.dequeue(letter_id)
-
-        if letter is None:
-            abort(409)
+        allowed = False
+    else: allowed = True
 
     created_date = datetime.fromisoformat(
         letter['created_at']
@@ -267,8 +271,8 @@ def view_letter(letter_id):
         revealed=False,
         images=images,
         status='opened',
+        allowed = allowed,
     )
-
 
 @letters_bp.route('/my-letters/<int:letter_id>/capsule')
 def view_capsule(letter_id):
@@ -311,6 +315,7 @@ def view_capsule(letter_id):
         word_count=len((letter['content'] or '').split()),
 
         revealed=True,
+        allowed = True,
         images=images,
         status='opened',
     )

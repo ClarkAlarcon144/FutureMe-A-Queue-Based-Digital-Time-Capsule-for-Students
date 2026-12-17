@@ -1423,3 +1423,7 @@
 #letter-search::placeholder {
     color: var(--text3);
 }
+
+#active-letters-heading{
+    color: var(--text1);
+}

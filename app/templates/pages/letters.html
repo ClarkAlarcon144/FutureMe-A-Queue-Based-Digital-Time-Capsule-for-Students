@@ -115,7 +115,7 @@
                 {% if opened_letters %}
                 <section class="letter-group opened-letter-group{% if not active_letters %} opened-letter-group-no-active{% endif %}" aria-labelledby="opened-letters-heading">
                     <header class="letter-group-header">
-                        <h2 id="opened-letters-heading">Opened Letters</h2>
+                        <h2 id="opened-letters-heading" style="color: var(--text1);">Opened Letters</h2>
                         <span>{{ opened_letters|length }}</span>
                     </header>
                     <div class="letters-list" tabindex="0" aria-label="Opened letters">

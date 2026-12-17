@@ -372,8 +372,7 @@ body:has(.profile-page) > main {
     list-style: none;
 }
 
-.profile-photos a {
-    display: block;
+.profile-photos li {
     aspect-ratio: 1;
     overflow: hidden;
     border: 3px solid #ffffff;
@@ -383,22 +382,17 @@ body:has(.profile-page) > main {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.profile-photos a:hover,
-.profile-photos a:focus-visible {
+.profile-photos li:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
-}
-
-.profile-photos a:focus-visible {
-    outline: 3px solid var(--profile-ink);
-    outline-offset: 3px;
 }
 
 .profile-photos img {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    cursor: zoom-in;
 }
 
 .profile-notice {

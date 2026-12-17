@@ -5,9 +5,11 @@ const imagePreview = document.getElementById('image-preview');
 const lightbox = document.getElementById('image-lightbox');
 const lightboxImage = document.getElementById('lightbox-image');
 const closeLightbox = document.getElementById('close-lightbox');
+const imageLimitError = document.getElementById('image-limit-error');
 
 // Stores all selected images, even across multiple selections.
 let selectedFiles = [];
+const MAX_LETTER_IMAGES = 4;
 
 function syncFileInput() {
     const dataTransfer = new DataTransfer();
@@ -48,6 +50,10 @@ function renderPreviews() {
 
             selectedFiles.splice(index, 1);
 
+            if (selectedFiles.length < MAX_LETTER_IMAGES) {
+                imageLimitError.textContent = '';
+            }
+
             syncFileInput();
             renderPreviews();
         });
@@ -60,6 +66,7 @@ function renderPreviews() {
 
 imageInput.addEventListener('change', function () {
     const newFiles = Array.from(this.files);
+    let exceededLimit = false;
 
     newFiles.forEach(file => {
         if (!file.type.startsWith('image/')) return;
@@ -71,10 +78,18 @@ imageInput.addEventListener('change', function () {
             existingFile.lastModified === file.lastModified
         );
 
-        if (!alreadySelected) {
+        if (!alreadySelected && selectedFiles.length < MAX_LETTER_IMAGES) {
             selectedFiles.push(file);
+        } else if (!alreadySelected) {
+            exceededLimit = true;
         }
     });
+
+    if (exceededLimit) {
+        imageLimitError.textContent = `You can attach up to ${MAX_LETTER_IMAGES} images only.`;
+    } else {
+        imageLimitError.textContent = '';
+    }
 
     syncFileInput();
     renderPreviews();
