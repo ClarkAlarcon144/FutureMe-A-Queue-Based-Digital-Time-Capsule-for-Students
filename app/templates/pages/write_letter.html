@@ -58,6 +58,7 @@
 
             <field class="input-field" id="image-field-container">
                 <label for="image-content">Attach images (optional)</label>
+                <p class="image-limit-hint">You can attach up to 4 images.</p>
                 <div id="image-field">
                     <input
                         type="file"
@@ -67,6 +68,7 @@
                         multiple
                     >
                     <div id="image-preview" class="image-preview"></div>
+                    <p id="image-limit-error" class="image-limit-error" role="alert" aria-live="polite"></p>
                 </div>
             </field>
             
