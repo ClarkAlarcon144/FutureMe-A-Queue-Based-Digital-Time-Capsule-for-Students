@@ -85,9 +85,10 @@
         <ul class="profile-photos">
             {% for photo in photos %}
             <li>
-                <a href="{{ photo.url }}" target="_blank" rel="noopener" title="{{ photo.title }}">
-                    <img src="{{ photo.url }}" alt="Picture from {{ photo.title }}" loading="lazy">
-                </a>
+                <img src="{{ photo.url }}"
+                    alt="Picture from {{ photo.title }}"
+                    loading="lazy"
+                    onclick="openImage(this.src)">
             </li>
             {% endfor %}
         </ul>
@@ -203,8 +204,34 @@
 </div>
 {% endif %}
 
+<div id="image-lightbox" class="image-lightbox" onclick="closeImage()">
+    <span class="image-lightbox-close" onclick="closeImage()">&times;</span>
+    <img id="expanded-image" src="" alt="Expanded photo">
+</div>
+
 {% endblock %}
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+
+<script>
+function openImage(src) {
+    document.getElementById("expanded-image").src = src;
+    document.getElementById("image-lightbox").classList.add("active");
+}
+
+function closeImage() {
+    document.getElementById("image-lightbox").classList.remove("active");
+}
+
+document.getElementById("expanded-image").addEventListener("click", function(event) {
+    event.stopPropagation();
+});
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeImage();
+        
+        }},)
+</script>
 {% endblock %}
