@@ -1,4 +1,5 @@
 import os
+import io
 import tempfile
 import unittest
 from datetime import date, datetime, timedelta
@@ -182,6 +183,22 @@ class LetterHistoryTestCase(unittest.TestCase):
         self.assertIn(b'Incomplete', response.data)
         self.assertIn(b'not-a-date', response.data)
         self.assertNotIn(b'Incomplete', self.client.get('/my-letters').data)
+
+    def test_letter_rejects_more_than_four_images(self):
+        images = [
+            (io.BytesIO(b'PNG'), f'image-{index}.png')
+            for index in range(5)
+        ]
+        response = self.client.post('/write-letter', data={
+            'letter-title': 'Too many images',
+            'date': date.today().isoformat(),
+            'letter-content': 'Five images',
+            'image-content': images,
+        }, content_type='multipart/form-data')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b'up to 4 images only', response.data)
+        self.assertNotIn(b'Too many images', self.client.get('/my-letters').data)
 
     def test_missing_letter_returns_not_found(self):
         self.assertEqual(self.client.get('/my-letters/999').status_code, 404)

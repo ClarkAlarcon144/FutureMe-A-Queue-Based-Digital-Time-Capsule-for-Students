@@ -17,6 +17,8 @@ from werkzeug.utils import secure_filename
 letters_bp = Blueprint('letters', __name__)
 write_letter_bp = Blueprint('write-letter', __name__)
 
+MAX_LETTER_IMAGES = 4
+
 
 def _letter_form_data():
     receive_date = request.form.get('date', '').strip()
@@ -85,6 +87,16 @@ def write_letter():
             ), 400
         # Handle multiple optional image uploads
         images = request.files.getlist('image-content')
+        valid_images = [image for image in images if image and image.filename]
+
+        if len(valid_images) > MAX_LETTER_IMAGES:
+            return render_template(
+                'pages/write_letter.html',
+                form_data=form_data,
+                error=f'You can attach up to {MAX_LETTER_IMAGES} images only.',
+                now=now
+            ), 400
+
         image_filenames = []
 
         allowed_extensions = {'png', 'jpg', 'jpeg', 'webp'}
