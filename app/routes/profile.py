@@ -9,6 +9,7 @@ from flask import (
 )
 
 from app.database import get_db
+from app.routes.letters import get_letter_images
 
 profile_bp = Blueprint('profile', __name__)
 
@@ -33,6 +34,7 @@ AVATAR_PRESETS = (
 )
 PRESET_PREFIX = 'preset:'
 UPLOAD_NAME_RE = re.compile(r'[0-9a-f]{32}\.(png|jpg|gif|webp)')
+PHOTO_NAME_RE = re.compile(r'[A-Za-z0-9_-]+\.(png|jpe?g|gif|webp)', re.IGNORECASE)
 PROFILE_FIELDS = (
     'display_name', 'username', 'bio', 'address', 'birthday',
     'civil_status', 'pronouns', 'avatar', 'cover', 'created_at',
@@ -138,6 +140,25 @@ def _profile_form_data():
     return data, None
 
 
+def _letter_photos():
+    rows = get_db().execute(
+        'SELECT id, title, image FROM letters WHERE image IS NOT NULL '
+        'ORDER BY created_at DESC, id DESC'
+    ).fetchall()
+    folder = os.path.join(current_app.root_path, 'static', 'uploads')
+    photos = []
+    for row in rows:
+        for name in get_letter_images(row['image']):
+            if not isinstance(name, str) or not PHOTO_NAME_RE.fullmatch(name):
+                continue
+            if os.path.isfile(os.path.join(folder, name)):
+                photos.append({
+                    'url': url_for('static', filename=f'uploads/{name}'),
+                    'title': row['title'],
+                })
+    return photos
+
+
 def _render_profile(profile, editing=False, picking_avatar=False, form_data=None,
                     error=None, status=200):
     tab = 'photos' if request.args.get('tab') == 'photos' else 'about'
@@ -151,6 +172,7 @@ def _render_profile(profile, editing=False, picking_avatar=False, form_data=None
         cover_url=_upload_url(profile['cover']),
         birthday_display=_format_birthday(profile['birthday']),
         tab=tab,
+        photos=_letter_photos() if tab == 'photos' else [],
         editing=editing,
         form_data=form_data or {},
         error=error,

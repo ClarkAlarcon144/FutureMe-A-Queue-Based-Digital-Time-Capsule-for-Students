@@ -268,11 +268,22 @@ body:has(.profile-page) > main {
        max() makes the image grow on tall, narrow screens so it never runs out. */
     --hill-width: max(100vw, 110vh);
     --hill-crest: 0.659;
-    background-color: #8a9f4b;
-    background-image: var(--bgimage);
+    --hill-ratio: 1.0889;
+    --hill-fade: 0.08;
+    background-color: rgb(73, 96, 54);
+    background-image:
+        linear-gradient(rgb(73, 96, 54), rgb(73, 96, 54)),
+        linear-gradient(to bottom, rgba(73, 96, 54, 0), rgb(73, 96, 54)),
+        var(--bgimage);
     background-repeat: no-repeat;
-    background-size: var(--hill-width) auto;
-    background-position: center calc(70px - var(--hill-crest) * var(--hill-width));
+    background-size:
+        100% 100%,
+        100% calc(var(--hill-fade) * var(--hill-width)),
+        var(--hill-width) auto;
+    background-position:
+        0 calc(70px + (var(--hill-ratio) - var(--hill-crest)) * var(--hill-width)),
+        0 calc(70px + (var(--hill-ratio) - var(--hill-crest) - var(--hill-fade)) * var(--hill-width)),
+        center calc(70px - var(--hill-crest) * var(--hill-width));
     text-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
 }
 
@@ -345,6 +356,49 @@ body:has(.profile-page) > main {
 .profile-empty h2 {
     margin-bottom: 4px;
     color: var(--profile-ink);
+}
+
+.profile-photo-count {
+    margin-top: 2px;
+    font-size: clamp(1rem, 1.8vw, 1.2rem);
+}
+
+.profile-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(120px, 18vw, 190px), 1fr));
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.profile-photos a {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 3px solid #ffffff;
+    border-radius: 12px;
+    background: #e8edf0;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-photos a:hover,
+.profile-photos a:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.profile-photos a:focus-visible {
+    outline: 3px solid var(--profile-ink);
+    outline-offset: 3px;
+}
+
+.profile-photos img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .profile-notice {
