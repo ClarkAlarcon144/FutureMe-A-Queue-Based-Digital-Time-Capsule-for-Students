@@ -148,7 +148,7 @@
 .letter-group-header h2 {
     font-family: Georgia, "Times New Roman", serif;
     font-size: 1.3rem;
-    color: #000;
+    color: var(--text3);
     text-shadow: none;
 }
 
@@ -214,6 +214,7 @@
     border-radius: 28px;
     background: rgba(255, 204, 215, 0.94);
     box-shadow: 0 12px 20px rgba(100, 75, 100, 0.18);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .letter-status-banner {
@@ -224,14 +225,15 @@
     border: 2px solid #b84d70;
     border-radius: 11px;
     background: rgba(255, 248, 247, 0.96);
-    color: #857f78;
+    color: var(--text3);
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.02rem;
+    font-size: 1.08rem;
     text-align: center;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .unlocked-banner {
-    color: #857f78;
+    color: var(--text3);
 }
 
 .letter-card-opened .unlocked-banner {
@@ -333,12 +335,15 @@
     width: 34px;
     height: 34px;
     object-fit: contain;
-    filter: hue-rotate(var(--hue)) brightness(var(--brightness)) saturate(var(--saturation));
-
 }
 
 .detail-envelope-opened {
     color: #b84d70;
+}
+
+#small-email-icon {
+    filter: hue-rotate(var(--hue)) brightness(var(--brightness)) saturate(var(--saturation));
+;
 }
 
 .letter-view-info {
@@ -987,20 +992,21 @@
     max-width: 980px;
     min-height: 120px;
     margin: 22px 0 18px;
-    padding: 22px 26px;
+    padding: 26px;
     border: 2px solid rgba(255, 255, 255, 0.64);
     border-radius: 16px;
     background: rgba(255, 247, 248, 0.82);
     color: #684751;
     font-family: Georgia, "Times New Roman", serif;
-    line-height: 1.65;
+    line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    padding-top: 0px;
 }
 
 .letter-content-label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 15px;
     color: #a85b76;
     font-weight: 800;
 }
@@ -1175,6 +1181,10 @@
 [data-theme="dark"] .detail-word-count,
 [data-theme="dark"] .opened-letter-delete button {
     color: #ffeab4;
+}
+
+[data-theme="dark"] .detail-envelope {
+    filter: hue-rotate(var(--hue)) brightness(var(--brightness)) saturate(var(--saturation));
 }
 
 @media (max-width: 700px) {
@@ -1404,4 +1414,12 @@
     color: white;
     font-size: 42px;
     cursor: pointer;
+}
+
+.letter-filters label, input, select, button {
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+#letter-search::placeholder {
+    color: var(--text3);
 }

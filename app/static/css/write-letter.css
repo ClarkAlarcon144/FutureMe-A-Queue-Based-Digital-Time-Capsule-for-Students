@@ -42,6 +42,7 @@
 
     border-radius: 40px;
     background: linear-gradient(to right, var(--rectangle-left-gradient), var(--rectangle-right-gradient));
+    transition: background 0.3s ease;
 }
 
 .write-letter-fields {
