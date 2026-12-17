@@ -76,6 +76,9 @@ class LetterHistoryTestCase(unittest.TestCase):
         self.assertIn(b'data-letter-status="ready"', active_section)
         self.assertNotIn(b'Opened memory', active_section)
         self.assertIn(b'data-letter-status="opened"', opened_section)
+        self.assertNotIn(b'Time remaining:', opened_section)
+        self.assertNotIn(b'maturity:', opened_section)
+        self.assertIn(b'detail-envelope-opened', opened_section)
         self.assertEqual(history.data.count(b'class="letters-list"'), 2)
 
         search_results = self.client.get('/my-letters?q=Searchable')

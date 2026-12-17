@@ -21,6 +21,7 @@
         {% endif %}
 
         <div class="letter-card-details">
+            {% if letter.status != 'opened' %}
             <div class="letter-detail-row">
                 <span class="detail-clock" aria-hidden="true"></span>
                 <span><strong>Time remaining:</strong> <span class="countdown" data-delivery="{{ letter.receive_date }}">0y 0m 0d 0h 0m 0s</span></span>
@@ -29,10 +30,20 @@
                 <span class="detail-calendar" aria-hidden="true">₹</span>
                 <span><strong>Letter’s maturity:</strong> <span class="maturity">Calculating...</span></span>
             </div>
+            {% endif %}
+            {% if letter.status == 'opened' %}
+            <svg class="detail-envelope detail-envelope-opened" viewBox="0 0 40 36"
+                 fill="none" aria-hidden="true" focusable="false">
+                <path d="M3 15v17h34V15M3 15l17 12 17-12M3 15l8-10 9 8 9-8 8 10"
+                      stroke="currentColor" stroke-width="2.5"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            {% else %}
             <img class="detail-envelope"
                  src="{{ url_for('static', filename='images/email 1 (Small).png') }}"
                  alt=""
                  aria-hidden="true">
+            {% endif %}
         </div>
     </section>
 
@@ -160,6 +171,10 @@ function formatDuration(milliseconds) {
 }
 
 document.querySelectorAll('.letter-card').forEach(function (card) {
+    if (card.dataset.letterStatus === 'opened') {
+        return;
+    }
+
     const countdown = card.querySelector('.countdown');
     const maturity = card.querySelector('.maturity');
     const delivery = new Date(card.dataset.delivery);
@@ -168,7 +183,11 @@ document.querySelectorAll('.letter-card').forEach(function (card) {
     function update() {
         const remaining = delivery - new Date();
         if (remaining <= 0) {
-            countdown.textContent = '0y 0m 0d 0h 0m 0s';
+            countdown.textContent = 'Ready to open';
+            const banner = card.querySelector('.letter-status-banner');
+            banner.textContent = '• Ready to open';
+            banner.classList.remove('upcoming-banner');
+            banner.classList.add('ready-banner');
             return;
         }
         countdown.textContent = formatDuration(remaining);
