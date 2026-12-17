@@ -17,9 +17,13 @@
     </header>
 
     {% if revealed %}
-    <div class="capsule-unlocked">Your capsule is opened!</div>
+        <div class="capsule-unlocked">Your capsule is opened!</div>
     {% else %}
-    <div class="capsule-unlocked">Your capsule is unlocked!</div>
+        {% if allowed %}
+            <div class="capsule-unlocked">Your capsule is unlocked!</div>
+        {% else %}
+            <div class="capsule-unlocked">Your capsule is locked</div>
+        {% endif %}
     {% endif %}
 
     <div class="opened-letter-body">
@@ -102,15 +106,20 @@
 
         </article>
 
-        <a class="view-capsule-button" href="{{ url_for('letters.view_capsule', letter_id=letter.id, source=request.args.get('source')) }}">
-            View Your Capsule Now
-        </a>
+        {% if allowed %}
+            <a class="view-capsule-button" href="{{ url_for('letters.view_capsule', letter_id=letter.id, source=request.args.get('source')) }}">
+                View Your Capsule Now
+            </a>
+        {% else %}
+            <p class="view-capsule-button">
+                Capsule Can't Be Opened Yet.
+            </p>
         {% endif %}
-
+        {% endif %}
         <form class="opened-letter-delete"
-              method="post"
-              action="{{ url_for('letters.delete_letter', letter_id=letter.id) }}"
-              onsubmit="return confirm('Delete this letter permanently?');">
+            method="post"
+            action="{{ url_for('letters.delete_letter', letter_id=letter.id) }}"
+            onsubmit="return confirm('Delete this letter permanently?');">
             <button type="submit">Delete letter</button>
         </form>
     </div>

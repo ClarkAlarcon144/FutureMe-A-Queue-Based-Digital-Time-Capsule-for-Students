@@ -1405,3 +1405,7 @@
     font-size: 42px;
     cursor: pointer;
 }
+
+#active-letters-heading{
+    color: var(--text1);
+}
