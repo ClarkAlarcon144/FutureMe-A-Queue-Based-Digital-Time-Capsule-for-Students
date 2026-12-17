@@ -112,16 +112,25 @@ class ProfilePhotosTestCase(unittest.TestCase):
         self.assertEqual(page.data.count(b'<img src="/static/uploads/'), 2)
         self.assertIn(b'2 pictures from your letters', page.data)
 
-    def test_pictures_link_to_the_full_image(self):
-        name = self.make_photo()
-        self.add_letter('Link', json.dumps([name]))
+    def test_pictures_open_in_the_lightbox(self):
+        self.add_letter('Lightbox', json.dumps([self.make_photo(), self.make_photo()]))
 
         page = self.photos_page()
 
-        self.assertRegex(
-            page.data.decode(),
-            rf'<a href="/static/uploads/{name}" target="_blank" rel="noopener"',
-        )
+        self.assertEqual(page.data.count(b'onclick="openImage(this.src)"'), 2)
+        self.assertIn(b'id="image-lightbox"', page.data)
+
+    def test_photo_tiles_are_squares_showing_the_whole_picture(self):
+        css_path = Path(self.app.root_path) / 'static' / 'css' / 'profile.css'
+        css = css_path.read_text(encoding='utf-8')
+
+        tile = re.search(r'\.profile-photos li\s*\{([^}]*)\}', css)
+        picture = re.search(r'\.profile-photos img\s*\{([^}]*)\}', css)
+
+        self.assertIsNotNone(tile)
+        self.assertIn('aspect-ratio: 1;', tile.group(1))
+        self.assertIsNotNone(picture)
+        self.assertIn('object-fit: contain;', picture.group(1))
 
     def test_missing_files_are_skipped(self):
         real = self.make_photo()
