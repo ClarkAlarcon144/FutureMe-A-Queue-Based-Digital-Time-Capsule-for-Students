@@ -20,7 +20,7 @@
     justify-content: center;
     color: var(--text1);
     text-decoration: none;
-    font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
     font-weight: 650;
     padding: 12px 14px;
     border-radius: 10px;
@@ -53,7 +53,7 @@
     background: transparent;
     color: var(--redtext);
     font: inherit;
-    font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
     font-weight: 650;
     cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
@@ -132,6 +132,19 @@
     object-fit: contain;
 }
 
+.nav-links a.nav-icon-link {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+}
+
+.nav-icon-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
 #theme-toggle {
     display: grid;
     place-items: center;
@@ -201,7 +214,7 @@
     .navbar .logout-button {
         width: 100%;
         padding: 9px 8px;
-        font-size: 0.82rem;
+        font-size: 0.9rem;
         white-space: nowrap;
     }
 
@@ -218,7 +231,7 @@
 
     .navbar a {
         padding: 9px 8px;
-        font-size: 0.82rem;
+        font-size: 0.9rem;
     }
 
     #theme-toggle {
