@@ -99,12 +99,19 @@
                 <img
                     src="{{ url_for('static', filename='uploads/' ~ image) }}"
                     alt="Image {{ loop.index }} attached to {{ letter.title }}"
+                    onclick="openImage(this.src)"
+                    style="cursor: zoom-in;"
                 >
                 {% endfor %}
             </div>
             {% endif %}
 
         </article>
+
+        <div id="image-lightbox" class="image-lightbox" onclick="closeImage()">
+            <button type="button" onclick="closeImage()" aria-label="Close image">&times;</button>
+            <img id="expanded-image" src="" alt="Expanded attachment">
+        </div>
 
         {% if allowed %}
             <a class="view-capsule-button" href="{{ url_for('letters.view_capsule', letter_id=letter.id, source=request.args.get('source')) }}">
@@ -133,7 +140,9 @@
     }
 
     function closeImage() {
-        document.getElementById("image-lightbox").classList.remove("active");
+        const lightbox = document.getElementById("image-lightbox");
+        lightbox.classList.remove("active");
+        document.getElementById("expanded-image").src = "";
     }
 
     document.getElementById("expanded-image").addEventListener("click", function(event) {

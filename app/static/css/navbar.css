@@ -258,3 +258,11 @@
 [data-theme="dark"] .sun-icon {
     display: none;
 }
+
+.profile-nav-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+}

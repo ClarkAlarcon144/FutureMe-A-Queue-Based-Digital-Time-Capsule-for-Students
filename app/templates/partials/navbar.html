@@ -13,8 +13,11 @@
         </a>
         <a href="/write-letter" >Write a Letter</a>
         <a href="/my-letters">My Letters</a>
-        <a class="nav-icon-link" href="{{ url_for('profile.profile') }}" aria-label="Profile" title="Profile">
-            <img src="{{ url_for('static', filename='images/Ellipse 2.png') }}" alt="">
+        <a class="nav-icon-link profile-nav-link" href="{{ url_for('profile.profile') }}" aria-label="Profile" title="Profile">
+            <img
+                src="{{ navbar_avatar_url or url_for('static', filename='images/Ellipse 2.png') }}"
+                alt="Profile"
+            >
         </a>
         <form class="logout-form" method="post" action="{{ url_for('auth.logout') }}"
               onsubmit="return confirm('Are you sure you want to log out?')">
