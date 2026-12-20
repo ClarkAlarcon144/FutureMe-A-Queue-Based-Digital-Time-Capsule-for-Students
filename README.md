@@ -130,3 +130,6 @@ Use the dark mode toggle to switch between light and dark themes according to yo
 **13. Log Out**
 
 When you are finished using the application, click the **Log Out** option to end your session.
+
+## Google Drive for Project Documentation and Video Presentation
+** https://docs.google.com/document/d/19TKthUjdEBCBe604-fej-ClpxYKvnJx-u4qfZqz2lbA/edit?tab=t.0 
